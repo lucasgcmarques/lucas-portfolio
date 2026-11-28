@@ -4,9 +4,13 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { artCategories } from "@/lib/art";
 import { uniqueSlugs } from "@/lib/slug";
 import {
+  extraLangs,
   isVideoUrl,
+  missingTranslations,
   newId,
   type ArtEntry,
+  type ExtraLang,
+  type ProjectTranslation,
   type ContactContent,
   type Photo,
   type ProjectEntry,
@@ -19,6 +23,14 @@ import { uploadMedia } from "./upload";
 import styles from "./admin.module.css";
 
 type Tab = "portfolio" | "art" | "about" | "contact" | "hero";
+/** Idioma que o CMS está editando. "pt" é o texto principal. */
+type EditLang = "pt" | ExtraLang;
+
+const LANGS: { id: EditLang; label: string; name: string }[] = [
+  { id: "pt", label: "PT", name: "português" },
+  { id: "en", label: "EN", name: "inglês" },
+  { id: "fr", label: "FR", name: "francês" },
+];
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "portfolio", label: "Portfólio" },
@@ -55,6 +67,7 @@ export function AdminEditor({
   const [content, setContent] = useState(initial);
   const [saved, setSaved] = useState(JSON.stringify(initial));
   const [tab, setTab] = useState<Tab>("portfolio");
+  const [lang, setLang] = useState<EditLang>("pt");
   const [status, setStatus] = useState<string | null>(
     firstSave ? "Este é o conteúdo atual do site. Salve uma vez para o site passar a usar o CMS." : null,
   );
@@ -103,6 +116,20 @@ export function AdminEditor({
             </button>
           ))}
         </nav>
+        <div className={styles.langSwitch} role="group" aria-label="Idioma em edição">
+          {LANGS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={styles.tab}
+              aria-pressed={lang === item.id}
+              title={`Editar os textos em ${item.name}`}
+              onClick={() => setLang(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
         <div className={styles.topActions}>
           <a href="/" target="_blank" rel="noopener" className={styles.ghost}>
             Ver site
@@ -134,17 +161,18 @@ export function AdminEditor({
       <main className={styles.main}>
         {tab === "portfolio" ? (
           <ProjectsEditor
+            lang={lang}
             projects={content.projects}
             onChange={(projects) => setContent((c) => ({ ...c, projects }))}
           />
         ) : null}
         {tab === "art" ? (
-          <ArtEditor works={content.art} onChange={(art) => setContent((c) => ({ ...c, art }))} />
+          <ArtEditor lang={lang} works={content.art} onChange={(art) => setContent((c) => ({ ...c, art }))} />
         ) : null}
         {tab === "about" ? (
           <section className={styles.form}>
             <h2 className={styles.sectionTitle}>Sobre</h2>
-            {(["pt", "en", "fr"] as const).map((lang) => (
+            {(["pt", "en", "fr"] as const).filter((l) => l === lang).map((lang) => (
               <label key={lang} className={styles.field}>
                 <span>Bio ({lang.toUpperCase()}) · parágrafos separados por uma linha em branco</span>
                 <textarea
@@ -250,13 +278,31 @@ function emptyProject(): ProjectEntry {
   };
 }
 
-function ProjectsEditor({ projects, onChange }: { projects: ProjectEntry[]; onChange: (p: ProjectEntry[]) => void }) {
+function ProjectsEditor({
+  lang,
+  projects,
+  onChange,
+}: {
+  lang: EditLang;
+  projects: ProjectEntry[];
+  onChange: (p: ProjectEntry[]) => void;
+}) {
   const [selected, setSelected] = useState<string | null>(projects[0]?.id ?? null);
   const [query, setQuery] = useState("");
   const project = projects.find((p) => p.id === selected) ?? null;
   const categories = useMemo(() => [...new Set(projects.map((p) => p.category).filter(Boolean))], [projects]);
   const sorted = [...projects].sort((a, b) => b.date.localeCompare(a.date));
-  const visible = sorted.filter((p) => p.title.toLowerCase().includes(query.toLowerCase()));
+  const visible = sorted.filter((p) =>
+    `${p.title} ${p.translations?.en?.title ?? ""} ${p.translations?.fr?.title ?? ""}`.toLowerCase().includes(query.toLowerCase()),
+  );
+  const pending = lang === "pt" ? 0 : projects.filter((p) => missingTranslations(p, lang).length > 0).length;
+  const tr: ProjectTranslation = (lang !== "pt" && project?.translations?.[lang]) || {};
+
+  /** Atualiza a tradução do projeto no idioma em edição. */
+  function updateTr(patch: ProjectTranslation) {
+    if (!project || lang === "pt") return;
+    update({ translations: { ...project.translations, [lang]: { ...project.translations?.[lang], ...patch } } });
+  }
 
   function update(patch: Partial<ProjectEntry>) {
     if (!project) return;
@@ -281,6 +327,11 @@ function ProjectsEditor({ projects, onChange }: { projects: ProjectEntry[]; onCh
         <button type="button" className={styles.primary} onClick={add}>
           + Novo projeto
         </button>
+        {lang !== "pt" ? (
+          <p className={styles.muted}>
+            {pending ? `${pending} de ${projects.length} projetos com tradução incompleta` : "Todos os projetos traduzidos ✓"}
+          </p>
+        ) : null}
         <input
           type="search"
           placeholder="Buscar projeto"
@@ -302,6 +353,13 @@ function ProjectsEditor({ projects, onChange }: { projects: ProjectEntry[]; onCh
                   {p.date.slice(0, 4)}
                   {p.published ? "" : " · oculto"}
                   {p.featured ? " · destaque" : ""}
+                  {extraLangs.map((l) =>
+                    missingTranslations(p, l).length ? (
+                      <span key={l} className={styles.warn}>
+                        {" "}· falta {l.toUpperCase()}
+                      </span>
+                    ) : null,
+                  )}
                 </span>
               </button>
             </li>
@@ -327,7 +385,23 @@ function ProjectsEditor({ projects, onChange }: { projects: ProjectEntry[]; onCh
               Destaque na Home
             </label>
           </div>
-          <TextField label="Título" value={project.title} onChange={(title) => update({ title })} />
+          {lang !== "pt" ? (
+            <p className={styles.langNote}>
+              Editando a versão em <strong>{LANGS.find((l) => l.id === lang)!.name}</strong>. Campo vazio = o site mostra o português.
+              {missingTranslations(project, lang).length ? (
+                <span className={styles.warn}> Falta: {missingTranslations(project, lang).join(", ")}.</span>
+              ) : (
+                <span> Tudo traduzido ✓</span>
+              )}
+            </p>
+          ) : null}
+          <LangText
+            label="Título"
+            lang={lang}
+            pt={project.title}
+            value={lang === "pt" ? project.title : tr.title ?? ""}
+            onChange={(title) => (lang === "pt" ? update({ title }) : updateTr({ title }))}
+          />
           <div className={styles.grid2}>
             <label className={styles.field}>
               <span>Categoria</span>
@@ -346,19 +420,34 @@ function ProjectsEditor({ projects, onChange }: { projects: ProjectEntry[]; onCh
             <TextField label="Data" type="date" value={project.date} onChange={(date) => update({ date })} />
             <TextField label="Data final (opcional)" type="date" value={project.endDate} onChange={(endDate) => update({ endDate })} />
           </div>
-          <TextField label="Local" value={project.location} onChange={(location) => update({ location })} />
-          <label className={styles.field}>
-            <span>Resumo (abaixo do título)</span>
-            <textarea rows={3} value={project.description} onChange={(e) => update({ description: e.target.value })} />
-          </label>
-          <label className={styles.field}>
-            <span>Texto da página · parágrafos separados por uma linha em branco</span>
-            <textarea rows={8} value={project.body} onChange={(e) => update({ body: e.target.value })} />
-          </label>
-          <TextField
-            label="Tags (separadas por vírgula)"
-            value={project.tags.join(", ")}
-            onChange={(value) => update({ tags: value.split(",").map((t) => t.trim()).filter(Boolean) })}
+          <LangText
+            label="Local"
+            lang={lang}
+            pt={project.location}
+            value={lang === "pt" ? project.location : tr.location ?? ""}
+            onChange={(location) => (lang === "pt" ? update({ location }) : updateTr({ location }))}
+          />
+          <LangText
+            label="Resumo (abaixo do título)"
+            lang={lang}
+            rows={3}
+            pt={project.description}
+            value={lang === "pt" ? project.description : tr.description ?? ""}
+            onChange={(description) => (lang === "pt" ? update({ description }) : updateTr({ description }))}
+          />
+          <LangText
+            label="Texto da página · parágrafos separados por uma linha em branco"
+            lang={lang}
+            rows={10}
+            pt={project.body}
+            value={lang === "pt" ? project.body : tr.body ?? ""}
+            onChange={(body) => (lang === "pt" ? update({ body }) : updateTr({ body }))}
+          />
+          <TagsField
+            lang={lang}
+            pt={project.tags}
+            value={lang === "pt" ? project.tags : tr.tags ?? []}
+            onChange={(tags) => (lang === "pt" ? update({ tags }) : updateTr({ tags }))}
           />
           <MediaField
             label="Capa (imagem ou vídeo; vazio = o vídeo do projeto, se houver, ou a primeira foto)"
@@ -366,7 +455,7 @@ function ProjectsEditor({ projects, onChange }: { projects: ProjectEntry[]; onCh
             accept="image/*,video/*"
             onChange={(cover) => update({ cover })}
           />
-          <PhotosField photos={project.photos} onChange={(photos) => update({ photos })} />
+          <PhotosField lang={lang} photos={project.photos} onChange={(photos) => update({ photos })} />
           <LinksField
             label="Vídeos (link do YouTube/Vimeo ou envio do computador; no YouTube, &t=62 começa em 1:02)"
             links={project.videos}
@@ -397,7 +486,15 @@ function interleave(works: ArtEntry[]): ArtEntry[] {
   return [...works].sort((a, b) => position.get(a.id)! - position.get(b.id)!);
 }
 
-function ArtEditor({ works, onChange }: { works: ArtEntry[]; onChange: (w: ArtEntry[]) => void }) {
+function ArtEditor({
+  lang,
+  works,
+  onChange,
+}: {
+  lang: EditLang;
+  works: ArtEntry[];
+  onChange: (w: ArtEntry[]) => void;
+}) {
   const [busy, setBusy] = useState<string | null>(null);
   const [filter, setFilter] = useState<ArtEntry["category"] | null>(null);
   // Arrastar e soltar: qual cartão está sendo arrastado e sobre qual ele está.
@@ -607,10 +704,27 @@ function ArtEditor({ works, onChange }: { works: ArtEntry[]; onChange: (w: ArtEn
                   <summary>
                     Detalhes
                     {!work.alt ? <span className={styles.warn}> · falta descrição</span> : null}
+                    {extraLangs.map((l) =>
+                      work.alt && !work.altI18n?.[l]?.trim() ? (
+                        <span key={l} className={styles.warn}>
+                          {" "}· falta {l.toUpperCase()}
+                        </span>
+                      ) : null,
+                    )}
                     {work.kind === "video" && !work.poster ? <span className={styles.warn}> · sem miniatura</span> : null}
                   </summary>
                   <div className={styles.moreBody}>
-                    <TextField label="Descrição (acessibilidade)" value={work.alt} onChange={(alt) => update(work.id, { alt })} />
+                    <LangText
+                      label="Descrição (acessibilidade)"
+                      lang={lang}
+                      pt={work.alt}
+                      value={lang === "pt" ? work.alt : work.altI18n?.[lang] ?? ""}
+                      onChange={(alt) =>
+                        lang === "pt"
+                          ? update(work.id, { alt })
+                          : update(work.id, { altI18n: { ...work.altI18n, [lang]: alt } })
+                      }
+                    />
                     {work.kind === "video" ? (
                       <div className={styles.field}>
                         <span>Miniatura do vídeo</span>
@@ -745,6 +859,81 @@ function TextField({
       <span>{label}</span>
       <input type={type} value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
+  );
+}
+
+/** Campo de texto que edita o português ou a tradução, mostrando o original como referência. */
+function LangText({
+  label,
+  lang,
+  pt,
+  value,
+  onChange,
+  rows,
+}: {
+  label: string;
+  lang: EditLang;
+  pt: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** Com rows, vira caixa de texto de várias linhas. */
+  rows?: number;
+}) {
+  const missing = lang !== "pt" && pt.trim() && !value.trim();
+  return (
+    <label className={styles.field} data-missing={missing || undefined}>
+      <span>
+        {label}
+        {lang !== "pt" ? <span className={styles.langTag}>{lang.toUpperCase()}</span> : null}
+      </span>
+      {rows ? (
+        <textarea rows={rows} value={value} placeholder={lang !== "pt" ? pt : undefined} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input value={value} placeholder={lang !== "pt" ? pt : undefined} onChange={(e) => onChange(e.target.value)} />
+      )}
+      {lang !== "pt" && pt.trim() ? (
+        rows && pt.length > 160 ? (
+          <details className={styles.ref}>
+            <summary>Ver o texto em português</summary>
+            <p>{pt}</p>
+          </details>
+        ) : (
+          <small className={styles.ref}>PT: {pt}</small>
+        )
+      ) : null}
+    </label>
+  );
+}
+
+/** Tags separadas por vírgula; mantém o texto enquanto a pessoa digita. */
+function TagsField({
+  lang,
+  pt,
+  value,
+  onChange,
+}: {
+  lang: EditLang;
+  pt: string[];
+  value: string[];
+  onChange: (tags: string[]) => void;
+}) {
+  const [text, setText] = useState(value.join(", "));
+  const [lastLang, setLastLang] = useState(lang);
+  if (lastLang !== lang) {
+    setLastLang(lang);
+    setText(value.join(", "));
+  }
+  return (
+    <LangText
+      label="Tags (separadas por vírgula)"
+      lang={lang}
+      pt={pt.join(", ")}
+      value={text}
+      onChange={(next) => {
+        setText(next);
+        onChange(next.split(",").map((t) => t.trim()).filter(Boolean));
+      }}
+    />
   );
 }
 
@@ -895,7 +1084,15 @@ function MediaField({
   );
 }
 
-function PhotosField({ photos, onChange }: { photos: Photo[]; onChange: (photos: Photo[]) => void }) {
+function PhotosField({
+  lang,
+  photos,
+  onChange,
+}: {
+  lang: EditLang;
+  photos: Photo[];
+  onChange: (photos: Photo[]) => void;
+}) {
   const [openAt, lightbox] = useAdminLightbox(
     photos.map((photo, i) => ({
       src: photo.src,
@@ -913,11 +1110,24 @@ function PhotosField({ photos, onChange }: { photos: Photo[]; onChange: (photos:
             <button type="button" className={styles.zoom} onClick={() => openAt(index)} aria-label={`Ampliar foto ${index + 1}`}>
               <Preview src={photo.src} />
             </button>
-            <input
-              placeholder="Descrição da foto"
-              value={photo.alt}
-              onChange={(e) => onChange(photos.map((p, i) => (i === index ? { ...p, alt: e.target.value } : p)))}
-            />
+            {lang === "pt" ? (
+              <input
+                placeholder="Descrição da foto"
+                value={photo.alt}
+                onChange={(e) => onChange(photos.map((p, i) => (i === index ? { ...p, alt: e.target.value } : p)))}
+              />
+            ) : (
+              <input
+                placeholder={photo.alt || "Descrição da foto"}
+                title={photo.alt ? `PT: ${photo.alt}` : undefined}
+                aria-label={`Descrição da foto (${lang.toUpperCase()})`}
+                data-missing={(photo.alt && !photo.altI18n?.[lang]) || undefined}
+                value={photo.altI18n?.[lang] ?? ""}
+                onChange={(e) =>
+                  onChange(photos.map((p, i) => (i === index ? { ...p, altI18n: { ...p.altI18n, [lang]: e.target.value } } : p)))
+                }
+              />
+            )}
             <span className={styles.inline}>
               <button type="button" className={styles.ghost} onClick={() => onChange(move(photos, index, -1))} aria-label="Antes">
                 ←

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { getContent } from "./content-store";
 import { isVideoUrl, type ProjectEntry } from "./content-types";
+import type { Locale } from "./i18n";
 import { getLocalMedia } from "./local-media";
 import { isVideoFileName, parseVideo, vimeoThumbnail } from "./media";
 import { mapWithConcurrency, notionConfigured, notionRequest } from "./notion/client";
@@ -211,17 +212,45 @@ async function fetchBlockTree(blockId: string, depth = 0): Promise<NotionBlock[]
 /* ---------- API usada pelas páginas ---------- */
 
 /** Projetos publicados: do CMS (/admin) quando já houver conteúdo salvo lá. */
-export const getProjects = cache(async (): Promise<Project[]> => {
+export const getProjects = cache(async (lang: Locale = "pt"): Promise<Project[]> => {
   const content = await getContent();
-  if (content) return projectsFromContent(content.projects);
+  if (content) return projectsFromContent(content.projects, lang);
   return getSourceProjects();
 });
 
-function projectsFromContent(entries: ProjectEntry[]): Project[] {
+/** Nomes das categorias nos outros idiomas (o CMS guarda em português). */
+const CATEGORY_I18N: Record<string, Partial<Record<Locale, string>>> = {
+  "Produção de Conteúdo": { en: "Content Production", fr: "Production de contenu" },
+  "Instalação Artística": { en: "Art Installation", fr: "Installation artistique" },
+};
+
+/** Texto no idioma pedido; campo vazio na tradução = português. */
+function localize(entry: ProjectEntry, lang: Locale): ProjectEntry {
+  if (lang === "pt") return entry;
+  const t = entry.translations?.[lang] ?? {};
+  const pick = (value: string | undefined, fallback: string) => (value?.trim() ? value : fallback);
+  return {
+    ...entry,
+    title: pick(t.title, entry.title),
+    description: pick(t.description, entry.description),
+    body: pick(t.body, entry.body),
+    location: pick(t.location, entry.location),
+    tags: t.tags?.length ? t.tags : entry.tags,
+    category: CATEGORY_I18N[entry.category]?.[lang] ?? entry.category,
+    photos: entry.photos.map((photo) => ({ ...photo, alt: pick(photo.altI18n?.[lang], photo.alt) })),
+  };
+}
+
+function projectsFromContent(all: ProjectEntry[], lang: Locale): Project[] {
+  const entries = all.map((entry) => localize(entry, lang));
   const visible = entries
     .filter((entry) => entry.published && entry.title.trim())
-    .map((entry) => ({ ...entry, photos: entry.photos.filter((photo) => !photo.hidden) }));
-  const slugs = uniqueSlugs(visible.map((e) => ({ id: e.id, title: e.title, override: e.slug || undefined })));
+    .map((entry) => ({ ...entry, photos: entry.photos.filter((photo) => !photo.hidden).map(({ src, alt }) => ({ src, alt })) }));
+  // O endereço vem sempre do título em português, igual em todos os idiomas.
+  const ptTitle = new Map(all.map((entry) => [entry.id, entry.title]));
+  const slugs = uniqueSlugs(
+    visible.map((e) => ({ id: e.id, title: ptTitle.get(e.id) ?? e.title, override: e.slug || undefined })),
+  );
   return visible
     .map((entry): Project => {
       const cover: Media | null = entry.cover
@@ -287,8 +316,8 @@ export const getSourceProjects = cache(async (): Promise<Project[]> => {
   });
 });
 
-export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
-  const projects = await getProjects();
+export const getProjectBySlug = cache(async (slug: string, lang: Locale = "pt"): Promise<Project | null> => {
+  const projects = await getProjects(lang);
   return projects.find((project) => project.slug === slug) ?? null;
 });
 

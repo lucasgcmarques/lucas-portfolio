@@ -8,9 +8,17 @@
 
 import type { ArtCategory } from "./art";
 
+/** Idiomas além do português (o português é o texto principal de cada campo). */
+export type ExtraLang = "en" | "fr";
+export const extraLangs: ExtraLang[] = ["en", "fr"];
+
+/** Tradução de um texto curto; vazio = usa o português. */
+export type AltI18n = Partial<Record<ExtraLang, string>>;
+
 export type Photo = {
   src: string;
   alt: string;
+  altI18n?: AltI18n;
   /** Fica guardada no CMS, mas não aparece no site. */
   hidden?: boolean;
 };
@@ -38,7 +46,20 @@ export type ProjectEntry = {
   /** Links do YouTube/Vimeo ou vídeos enviados. No YouTube, "&t=62" começa em 1:02. */
   videos: string[];
   instagram: string[];
+  /** Textos em inglês e francês. Campo vazio = o site mostra o português. */
+  translations?: Partial<Record<ExtraLang, ProjectTranslation>>;
 };
+
+export type ProjectTranslation = {
+  title?: string;
+  description?: string;
+  body?: string;
+  location?: string;
+  tags?: string[];
+};
+
+/** Campos de um projeto que têm versão em inglês e francês. */
+export const translatableFields = ["title", "location", "description", "body", "tags"] as const;
 
 export type ArtEntry = {
   id: string;
@@ -46,6 +67,7 @@ export type ArtEntry = {
   kind: "image" | "video";
   category: ArtCategory;
   alt: string;
+  altI18n?: AltI18n;
   title: string;
   size: "small" | "wide" | "tall" | "large";
   /** Quadro do vídeo mostrado enquanto ele carrega. */
@@ -84,6 +106,20 @@ export type SiteContent = {
   about: AboutContent;
   contact: ContactContent;
 };
+
+/** Quantos campos de texto do projeto ainda estão sem tradução no idioma. */
+export function missingTranslations(project: ProjectEntry, lang: ExtraLang): string[] {
+  const t = project.translations?.[lang] ?? {};
+  const missing: string[] = [];
+  if (project.title && !t.title?.trim()) missing.push("título");
+  if (project.location && !t.location?.trim()) missing.push("local");
+  if (project.description && !t.description?.trim()) missing.push("resumo");
+  if (project.body && !t.body?.trim()) missing.push("texto");
+  if (project.tags.length && !t.tags?.length) missing.push("tags");
+  const photos = project.photos.filter((photo) => photo.alt && !photo.altI18n?.[lang]?.trim()).length;
+  if (photos) missing.push(`${photos} ${photos === 1 ? "descrição de foto" : "descrições de fotos"}`);
+  return missing;
+}
 
 export function isVideoUrl(src: string): boolean {
   return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src);

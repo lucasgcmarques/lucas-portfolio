@@ -19,7 +19,7 @@ export default async function PortfolioPage({ params }: PageProps<"/[lang]/portf
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang).portfolio;
-  const projects = await getProjects();
+  const projects = await getProjects(lang);
 
   return (
     <div className="container">

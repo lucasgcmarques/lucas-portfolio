@@ -35,7 +35,7 @@ export async function getAbout(lang: Locale) {
   };
 }
 
-export async function getArtWorks(): Promise<ArtWork[]> {
+export async function getArtWorks(lang: Locale = "pt"): Promise<ArtWork[]> {
   const content = await getContent();
   if (!content) return artWorks;
   return content.art
@@ -44,7 +44,7 @@ export async function getArtWorks(): Promise<ArtWork[]> {
       src: work.src,
       kind: work.kind,
       category: work.category,
-      alt: work.alt,
+      alt: (lang !== "pt" && work.altI18n?.[lang]?.trim()) || work.alt,
       title: work.title || undefined,
       size: work.size,
       poster: work.poster || undefined,

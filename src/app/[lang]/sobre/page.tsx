@@ -36,7 +36,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/sobre">) 
   const t = getDictionary(lang).about;
   const aboutPageId = process.env.NOTION_ABOUT_PAGE_ID;
   const [projects, about, aboutBlocks] = await Promise.all([
-    getProjects(),
+    getProjects(lang),
     getAbout(lang),
     lang === "pt" && aboutPageId && notionConfigured() ? getBlocks(aboutPageId) : Promise.resolve([]),
   ]);

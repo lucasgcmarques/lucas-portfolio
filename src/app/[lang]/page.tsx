@@ -16,7 +16,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
 
-  const [projects, about, heroVideo] = await Promise.all([getProjects(), getAbout(lang), getHeroVideo()]);
+  const [projects, about, heroVideo] = await Promise.all([getProjects(lang), getAbout(lang), getHeroVideo()]);
   const featured = pickFeatured(projects);
   const [lead, ...rest] = featured;
 

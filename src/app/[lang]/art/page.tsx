@@ -15,7 +15,7 @@ export default async function ArtPage({ params }: PageProps<"/[lang]/art">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang).art;
-  const works = await getArtWorks();
+  const works = await getArtWorks(lang);
 
   return (
     <div className="container">

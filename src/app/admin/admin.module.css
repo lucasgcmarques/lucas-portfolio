@@ -781,3 +781,55 @@ img.preview {
   justify-content: flex-end;
   gap: 0.5rem;
 }
+
+/* ---------- Idiomas ---------- */
+
+.langSwitch {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--line, #333);
+  border-radius: 999px;
+}
+
+.langSwitch .tab {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+
+.langTag {
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  font-size: 0.75em;
+  background: #2b4cff;
+  color: #fff;
+}
+
+.langNote {
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid #2b4cff;
+  background: color-mix(in srgb, #2b4cff 10%, transparent);
+  font-size: 0.9rem;
+}
+
+.ref {
+  color: var(--ash, #999);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.ref summary {
+  cursor: pointer;
+}
+
+.ref p {
+  white-space: pre-wrap;
+  margin-top: 0.3rem;
+}
+
+.field[data-missing] input,
+.field[data-missing] textarea,
+.photo input[data-missing] {
+  border-color: #d9822b;
+}

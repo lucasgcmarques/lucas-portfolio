@@ -28,7 +28,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
-  const project = await getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug, lang);
   if (!project) return { title: getDictionary(lang).project.notFound };
 
   const image = project.thumbnail?.kind === "image" ? project.thumbnail.src : undefined;
@@ -48,14 +48,14 @@ export default async function ProjectPage({ params }: Props) {
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
   const t = dict.project;
-  const project = await getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug, lang);
   if (!project) notFound();
 
   // Projetos do CMS trazem o próprio texto; os outros, os blocos do Notion.
   const fromCms = project.body !== undefined;
   const [blocks, projects] = await Promise.all([
     fromCms ? Promise.resolve([]) : getBlocks(project.id),
-    getProjects(),
+    getProjects(lang),
   ]);
   const bodyParagraphs = paragraphs(project.body ?? "");
   const index = projects.findIndex((p) => p.id === project.id);
