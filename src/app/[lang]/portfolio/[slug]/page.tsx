@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MixedTitle } from "@/components/MixedTitle";
 import { notFound } from "next/navigation";
 import { LightboxGroup, type LightboxItem } from "@/components/Lightbox";
 import { MediaFrame } from "@/components/MediaFrame";
@@ -90,15 +91,17 @@ export default async function ProjectPage({ params }: Props) {
       <header className={styles.header}>
         <div className={styles.topNav}>
           <p className={styles.back}>
-            <Link href={href(lang, "/portfolio")}>{dict.portfolio.title}</Link>
+            <Link href={href(lang, "/portfolio")} className="label weight-link">
+              {dict.portfolio.title}
+            </Link>
           </p>
           {next ? (
-            <Link href={href(lang, `/portfolio/${next.slug}`)} className={styles.nextButton} rel="next" title={next.title}>
+            <Link href={href(lang, `/portfolio/${next.slug}`)} className={`button button-ghost ${styles.nextButton}`} rel="next" title={next.title}>
               {t.nextEvent} <span aria-hidden="true">→</span>
             </Link>
           ) : null}
         </div>
-        <h1 className={styles.title}>{project.title}</h1>
+        <MixedTitle as="h1" text={project.title} className={styles.title} />
         {project.description ? <p className={styles.lead}>{project.description}</p> : null}
 
         <dl className={styles.facts}>
@@ -194,8 +197,8 @@ export default async function ProjectPage({ params }: Props) {
                 <img className={styles.pagerThumb} src={item.thumbnail.src} alt="" loading="lazy" decoding="async" />
               ) : null}
               <span className={styles.pagerText}>
-                <span className={styles.pagerLabel}>{label}</span>
-                <span className={styles.pagerTitle}>{item.title}</span>
+                <span className={`label ${styles.pagerLabel}`}>{label}</span>
+                <MixedTitle as="span" text={item.title} className={styles.pagerTitle} />
               </span>
             </Link>
           ))}

@@ -1,60 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Doto, Martian_Mono } from "next/font/google";
-import localFont from "next/font/local";
-import { DotField } from "@/components/DotField";
+import { Roboto_Flex } from "next/font/google";
+import { preconnect } from "react-dom";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site, siteUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale, href, locales } from "@/lib/i18n";
+import { getBrandFont, getStore } from "@/lib/site-content";
 import "../globals.css";
 
-const anybody = localFont({
-  src: "../../fonts/Anybody-Variable.woff",
-  variable: "--font-anybody",
-  weight: "100 900",
-  display: "swap",
-  declarations: [{ prop: "font-stretch", value: "50% 150%" }],
-});
-
-// OLHO NEGRO do hero: versão variável da JRK feita para o site.
-// Eixos: wght 100–900, wdth 70–600 e DESC 0–100 (descompensação).
-const jrkOlhoNegro = localFont({
-  src: "../../fonts/JRKOlhoNegro-VF.woff2",
-  variable: "--font-jrk-olho-negro",
-  weight: "100 900",
-  display: "swap",
-  declarations: [{ prop: "font-stretch", value: "70% 600%" }],
-});
-
-// Teste anterior para o hero. Não é variável: só tem um peso.
-const courbe = localFont({
-  src: "../../fonts/CourbeSans.otf",
-  variable: "--font-courbe",
-  display: "swap",
-});
-
-// Outra opção testada para o hero, também estática.
-const jrk = localFont({
-  src: "../../fonts/JRK.otf",
-  variable: "--font-jrk",
-  display: "swap",
-});
-
-// Texto corrido e interface: monoespaçada técnica, com eixo de largura.
-const martian = Martian_Mono({
+// Fonte provisória, só enquanto o link do Adobe Fonts (Acumin Variable) não
+// estiver no CMS. Tem os mesmos três eixos: peso, largura e inclinação.
+// preload: false para não ser baixada quando a Acumin já estiver em uso.
+const interim = Roboto_Flex({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-martian",
+  axes: ["wdth", "slnt"],
+  variable: "--font-interim",
   display: "swap",
-});
-
-// Títulos: pontos de matriz, como um painel de LED.
-const doto = Doto({
-  subsets: ["latin"],
-  axes: ["ROND"],
-  variable: "--font-doto",
-  display: "swap",
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -90,24 +53,36 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 
 export const viewport: Viewport = {
   themeColor: "#000000",
-  colorScheme: "dark",
+  colorScheme: "light",
 };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
+  const [font, store] = await Promise.all([getBrandFont(), getStore()]);
+  if (font.kitUrl) {
+    preconnect("https://use.typekit.net", { crossOrigin: "anonymous" });
+    preconnect("https://p.typekit.net", { crossOrigin: "anonymous" });
+  }
+  const brandFont = font.kitUrl ? `"${font.family}"` : "var(--font-interim)";
 
   return (
-    <html lang={t.htmlLang} className={`${anybody.variable} ${jrkOlhoNegro.variable} ${jrk.variable} ${courbe.variable} ${martian.variable} ${doto.variable}`}>
+    <html
+      lang={t.htmlLang}
+      className={font.kitUrl ? undefined : interim.variable}
+      style={{ "--font-brand": brandFont } as React.CSSProperties}
+    >
       <body>
-        <DotField />
+        {/* Web Project do Adobe Fonts; o React põe o link no <head>. */}
+        {font.kitUrl ? <link rel="stylesheet" href={font.kitUrl} precedence="default" /> : null}
         <a className="skip-link" href="#conteudo">
           {t.skipLink}
         </a>
         <SiteHeader
           lang={lang}
           labels={{ ...t.nav, home: t.homeLabel }}
+          storeUrl={store?.url ?? null}
           languages={locales.map((l) => ({ code: l, name: getDictionary(l).languageName }))}
         />
         <main id="conteudo">{children}</main>

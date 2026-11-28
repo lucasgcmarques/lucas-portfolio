@@ -8,7 +8,7 @@
   padding: 0;
   border: 0;
   background: rgb(0 0 0 / 0.96);
-  color: var(--bone);
+  color: #ffffff;
   overscroll-behavior: contain;
 }
 
@@ -52,11 +52,11 @@
 }
 
 .meta {
-  color: var(--ash);
+  color: rgb(255 255 255 / 0.6);
 }
 
 .counter {
-  color: var(--ash);
+  color: rgb(255 255 255 / 0.6);
   font-variant-numeric: tabular-nums;
 }
 
@@ -74,10 +74,10 @@
   place-items: center;
   width: 3rem;
   height: 3rem;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: 50%;
   background: rgb(0 0 0 / 0.6);
-  color: var(--bone);
+  color: #ffffff;
   font-size: 1.3rem;
   line-height: 1;
   cursor: pointer;
@@ -85,7 +85,7 @@
 
 .nav:hover,
 .close:hover {
-  border-color: var(--bone);
+  border-color: #ffffff;
 }
 
 .nav {

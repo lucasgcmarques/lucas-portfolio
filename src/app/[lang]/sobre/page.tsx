@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Decor } from "@/components/Decor";
+import { MixedTitle } from "@/components/MixedTitle";
 import { PixelLens } from "@/components/PixelLens";
 import { NotionBlocks } from "@/components/notion/NotionBlocks";
 import { notFound } from "next/navigation";
@@ -47,7 +47,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/sobre">) 
       {/* Topo: título e bio de um lado, a arte grande do outro. */}
       <div className={styles.top}>
         <div className={styles.text}>
-          <h1 className="page-title">{t.title}</h1>
+          <MixedTitle as="h1" text={t.title} className="page-title" />
           <section className={styles.bio} aria-label={t.bioLabel}>
             {aboutBlocks.length > 0 ? (
               <NotionBlocks blocks={aboutBlocks} />
@@ -55,7 +55,6 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/sobre">) 
               about.bio.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
             )}
           </section>
-          <Decor shape={2} className={styles.bioDecor} />
         </div>
 
         <figure className={styles.art}>
@@ -79,17 +78,17 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/sobre">) 
 
       {timeline.length > 0 ? (
         <section className={styles.timeline} aria-labelledby="trajetoria">
-          <h2 id="trajetoria" className="section-title">
-            {t.timeline}
-          </h2>
+          <MixedTitle id="trajetoria" text={t.timeline} className="section-title" />
           <ol role="list">
             {timeline.map(([year, items]) => (
               <li key={year} className={styles.year}>
-                <p className={styles.yearLabel}>{year}</p>
+                <p className={`mixed ${styles.yearLabel}`}>{year}</p>
                 <ul role="list" className={styles.yearItems}>
                   {items.map((project) => (
                     <li key={project.id}>
-                      <Link href={href(lang, `/portfolio/${project.slug}`)}>{project.title}</Link>
+                      <Link href={href(lang, `/portfolio/${project.slug}`)} className="weight-link">
+                        {project.title}
+                      </Link>
                       {project.location ? <span className={styles.muted}>{project.location}</span> : null}
                     </li>
                   ))}

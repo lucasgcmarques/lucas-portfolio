@@ -31,7 +31,7 @@
 /* Contorno fino da caixa, aceso só perto do cursor. */
 .border {
   box-sizing: border-box;
-  border: 1px solid var(--bone);
+  border: 1px solid rgb(255 255 255 / 0.85);
 }
 
 .lens[data-lens] .pixels,

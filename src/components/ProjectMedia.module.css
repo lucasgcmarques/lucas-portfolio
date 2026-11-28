@@ -6,11 +6,12 @@
 }
 
 .title {
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 700;
+  --w: 900;
+  --d: var(--wdth-display);
+  --s: var(--slnt);
+  text-transform: uppercase;
   font-size: var(--step-2);
-  line-height: 1.1;
+  line-height: 1;
   margin-bottom: var(--space-m);
 }
 
@@ -25,18 +26,18 @@
   cursor: zoom-in;
   break-inside: avoid;
   margin-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
+  background: var(--soft);
 }
 
 .photo {
   width: 100%;
   height: auto;
-  filter: brightness(0.9);
-  transition: filter 300ms ease;
+  transition: opacity 300ms ease;
 }
 
 .photoLink:hover .photo,
 .photoLink:focus-visible .photo {
-  filter: brightness(1);
+  opacity: 0.88;
 }
 
 .instagramGrid {
@@ -55,7 +56,7 @@
   display: block;
   width: 100%;
   height: 720px;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 4px;
   background: #ffffff;
 }
@@ -66,9 +67,9 @@
 }
 
 .instagramCaption a {
-  color: var(--ash);
+  color: var(--muted);
 }
 
 .instagramCaption a:hover {
-  color: var(--bone);
+  color: var(--fg);
 }

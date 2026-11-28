@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Decor } from "@/components/Decor";
+import { MixedTitle } from "@/components/MixedTitle";
 import { PortfolioGrid } from "@/components/PortfolioGrid";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { getProjects } from "@/lib/projects";
-import styles from "./portfolio.module.css";
 
 export const revalidate = 600;
 
@@ -23,10 +22,7 @@ export default async function PortfolioPage({ params }: PageProps<"/[lang]/portf
 
   return (
     <div className="container">
-      <div className={styles.head}>
-        <h1 className="page-title">{t.title}</h1>
-        <Decor shape={4} className={styles.headDecor} />
-      </div>
+      <MixedTitle as="h1" text={t.title} className="page-title" />
       <PortfolioGrid
         projects={projects}
         lang={lang}

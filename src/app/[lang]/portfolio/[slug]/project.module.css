@@ -1,15 +1,19 @@
 .header {
-  padding-top: clamp(6.5rem, 5rem + 5vw, 10rem);
+  padding-top: calc(var(--header-h) + var(--space-l));
   padding-bottom: var(--space-l);
 }
 
-.back {
-  margin-bottom: var(--space-m);
-  color: var(--ash);
+/* Topo: "← Portfólio" à esquerda, "Próximo evento →" à direita. */
+.topNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  margin-bottom: var(--space-l);
 }
 
-.back a {
-  text-decoration: none;
+.back {
+  color: var(--muted);
 }
 
 .back a::before {
@@ -17,28 +21,29 @@
 }
 
 .back a:hover {
-  color: var(--bone);
+  color: var(--fg);
+}
+
+.nextButton {
+  flex: none;
+  font-size: var(--step--1);
 }
 
 .title {
-  font-family: var(--font-display);
-  font-stretch: 135%;
-  font-weight: 800;
-  font-size: var(--step-4);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  max-width: 22ch;
+  font-size: var(--step-5);
+  max-width: 14ch;
   text-wrap: balance;
 }
 
 .lead {
-  margin-top: var(--space-m);
+  margin-top: var(--space-l);
   font-size: var(--step-2);
   line-height: 1.3;
-  max-width: 38ch;
+  max-width: 36ch;
   text-wrap: pretty;
 }
 
+/* Ficha técnica: rótulos pequenos em cima, valores embaixo. */
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
@@ -49,13 +54,17 @@
 }
 
 .facts dt {
-  color: var(--ash);
+  --w: 600;
+  --d: var(--wdth-label);
+  --s: var(--slnt);
+  color: var(--muted);
   font-size: var(--step--1);
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.25rem;
 }
 
 .cover {
   margin-bottom: var(--space-l);
+  background: var(--soft);
 }
 
 .coverMedia {
@@ -66,43 +75,35 @@
 }
 
 .body {
-  padding-top: var(--space-m);
+  padding-top: var(--space-l);
 }
 
 /* Texto do CMS: parágrafos simples, na largura de leitura. */
 .text {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.2rem;
   max-width: var(--measure);
-  line-height: 1.6;
+  font-size: var(--step-1);
+  line-height: 1.55;
 }
 
+/* Anterior / próximo, no fim: miniatura + título. */
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-m);
   margin-top: var(--space-xl);
-  padding-top: var(--space-m);
+  padding-top: var(--space-l);
   border-top: 1px solid var(--line);
 }
 
 .pagerLink {
   display: flex;
   align-items: center;
-  gap: var(--space-s, 0.9rem);
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  gap: 1.1rem;
   text-decoration: none;
   min-width: 0;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.pagerLink:hover,
-.pagerLink:focus-visible {
-  border-color: var(--bone);
-  background: color-mix(in srgb, var(--bone) 6%, transparent);
 }
 
 .pagerNext {
@@ -112,70 +113,43 @@
 
 .pagerThumb {
   flex: none;
-  width: 5.5rem;
+  width: clamp(5.5rem, 10vw, 9rem);
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 3px;
+  background: var(--soft);
 }
 
 .pagerText {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.4rem;
   min-width: 0;
 }
 
 .pagerLabel {
-  color: var(--ash);
+  color: var(--muted);
   font-size: var(--step--1);
 }
 
 .pagerTitle {
-  font-family: var(--font-display);
-  font-stretch: 115%;
-  font-weight: 600;
-  font-size: var(--step-1);
-  line-height: 1.2;
+  --thin: 200;
+  display: block;
+  font-size: var(--step-2);
   overflow-wrap: anywhere;
 }
 
-/* Topo: "Portfólio" à esquerda, "Próximo evento →" à direita. */
-.topNav {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-m);
-  margin-bottom: var(--space-m);
-}
-
-.topNav .back {
-  margin-bottom: 0;
-}
-
-.nextButton {
-  flex: none;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  text-decoration: none;
-  font-size: var(--step--1);
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.nextButton:hover,
-.nextButton:focus-visible {
-  border-color: var(--bone);
-  background: color-mix(in srgb, var(--bone) 8%, transparent);
+.pagerLink:hover .pagerTitle :global(.mixed-rest),
+.pagerLink:focus-visible .pagerTitle :global(.mixed-rest) {
+  --w: 700;
 }
 
 @media (max-width: 600px) {
-  .header {
-    padding-top: 5.5rem;
+  .title {
+    font-size: clamp(2.6rem, 13vw, 4rem);
   }
 
-  .title {
-    font-size: clamp(2rem, 10vw, 3rem);
-    line-height: 1.05;
+  .text {
+    font-size: var(--step-0);
   }
 
   .pager {
@@ -194,6 +168,6 @@
 }
 
 .expandable:focus-visible {
-  outline: 2px solid var(--bone);
+  outline: 2px solid var(--fg);
   outline-offset: 4px;
 }

@@ -1,28 +1,22 @@
-/* Colado no header e de borda a borda da tela, mesmo dentro do .container. */
+/* Faixa preta de borda a borda, colada no header (que também é preto). */
 .hero {
-  padding-top: var(--header-h);
   width: 100vw;
   margin-inline: calc(50% - 50vw);
+  padding: calc(var(--header-h) + var(--space-l)) var(--gutter) var(--space-m);
+  background: var(--ink);
+  color: var(--paper);
 }
 
-/* A caixa tem a proporção do desenho (1000 × HEIGHT − CROP_TOP, ver
-   WordmarkLetters). No celular ela estica até a info de baixo e as letras
-   esticam junto na vertical (o SVG usa preserveAspectRatio="none"). */
+/* A caixa tem a proporção natural da logo: nada estica. */
 .stage {
   position: relative;
-  aspect-ratio: 1000 / 490;
+  max-width: calc(var(--max-width) - 2 * var(--gutter));
+  margin-inline: auto;
+  aspect-ratio: 335 / 61.1;
   background: #000;
-  /* isola a mistura para que o "multiply" só enxergue a mídia */
+  /* isola a mistura para que o "multiply" só enxergue o vídeo */
   isolation: isolate;
-  /* Vazado: o palco já pronto (vídeo nas letras, preto em volta) entra em
-     "screen" sobre a página. No screen o preto some, então o fundo de
-     pontinhos (DotField) aparece em volta das letras. Nenhum ancestral pode
-     criar stacking context (transform, opacity, z-index...), senão o screen
-     deixa de enxergar o fundo e o preto volta. */
-  mix-blend-mode: screen;
-  width: 100%;
   overflow: hidden;
-  /* Texto decorativo: sem seleção e com a bolinha vermelha no lugar do cursor. */
   -webkit-user-select: none;
   user-select: none;
 }
@@ -34,12 +28,11 @@
   }
 }
 
-/* As camadas sob a máscara (vídeo, pixels e .lift) param 1px antes das
-   bordas de cima e de baixo: quando a altura do SVG cai em fração de pixel,
-   a borda dele fica semitransparente e o vídeo vazava numa linha fina. */
+/* O vídeo para 1px antes das bordas: quando a altura cai em fração de pixel,
+   a borda da máscara fica semitransparente e o vídeo vazaria numa linha. */
 .media {
   position: absolute;
-  inset: 1px 0;
+  inset: 1px;
   z-index: 0;
 }
 
@@ -49,22 +42,36 @@
   object-fit: cover;
 }
 
-.mask {
+.layer,
+.variant {
   position: absolute;
   inset: 0;
-  z-index: 1;
+}
+
+/* Sem z-index de propósito: um stacking context aqui isolaria o "multiply"
+   da máscara, que deixaria de enxergar o vídeo embaixo. A ordem no HTML
+   já põe a máscara por cima do vídeo. */
+
+/* Só uma versão aparece por vez: OLHO NEGRO numa linha, ou empilhada. */
+.tall {
+  display: none;
+}
+
+.mask,
+.outline {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.mask {
   mix-blend-mode: multiply;
 }
 
 /* Círculo que acompanha o mouse, com borda em fade. */
 .pixels,
 .outline {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.5s ease;
@@ -80,26 +87,22 @@
   );
 }
 
-/* Vídeo pixelizado: fica sob a máscara, então só aparece dentro das letras. */
+/* Vídeo pixelizado: fica sob a máscara, então só aparece dentro da logo. */
 .pixels {
-  inset: 1px 0;
-  height: auto;
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
   z-index: 0;
   image-rendering: pixelated;
 }
 
-/* Contorno fino das letras, por cima de tudo. */
-.outline {
-  z-index: 2;
-}
-
-.outline .letters {
+.outlineShapes {
   fill: none;
-  stroke: var(--bone);
-  stroke-width: 1.5px;
+  stroke: var(--paper);
+  stroke-width: 1.25px;
   vector-effect: non-scaling-stroke;
 }
-
 
 /* Bolinha vermelha que segue o mouse, com um leve atraso e borda suave. */
 .cursor {
@@ -107,9 +110,9 @@
   top: 0;
   left: 0;
   z-index: 3;
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   border-radius: 50%;
   background: var(--red);
   box-shadow: 0 0 12px 2px rgb(156 29 35 / 0.5);
@@ -121,31 +124,20 @@
     opacity 0.3s ease;
 }
 
-.stage[data-lens] .cursor {
-  opacity: 1;
-}
-
+.stage[data-lens] .cursor,
 .stage[data-lens] .pixels,
 .stage[data-lens] .outline {
   opacity: 1;
 }
 
-.letters {
-  fill: #ffffff;
-  font-family: var(--font-wordmark);
-  font-variation-settings: "wght" 720, "wdth" 400, "DESC" 0;
-  font-size: 300px;
-  letter-spacing: -6px;
-}
-
-/* Sem vídeo nem imagem: um facho de luz de projetor passeando pelas letras. */
+/* Sem vídeo nem imagem: um facho de luz de projetor passeando pela logo. */
 .beam {
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(40% 60% at 30% 50%, rgba(237, 237, 232, 0.95), transparent 70%),
-    radial-gradient(30% 50% at 70% 40%, rgba(164, 150, 255, 0.85), transparent 70%),
-    radial-gradient(50% 70% at 55% 80%, rgba(138, 138, 133, 0.7), transparent 70%),
+    radial-gradient(40% 60% at 30% 50%, rgb(255 255 255 / 0.95), transparent 70%),
+    radial-gradient(30% 50% at 70% 40%, rgb(164 150 255 / 0.85), transparent 70%),
+    radial-gradient(50% 70% at 55% 80%, rgb(138 138 133 / 0.7), transparent 70%),
     #1a1a1a;
   animation: drift 18s ease-in-out infinite alternate;
 }
@@ -159,16 +151,27 @@
   }
 }
 
+.below {
+  max-width: calc(var(--max-width) - 2 * var(--gutter));
+  margin: var(--space-l) auto 0;
+}
+
+/* Celular: a versão empilhada (olho + OLHO + NEGRO). */
 @media (max-width: 720px) {
   .hero {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+    padding-top: calc(var(--header-h) + var(--space-m));
   }
 
   .stage {
-    flex: 1;
-    aspect-ratio: auto;
-    min-height: 40vw;
+    aspect-ratio: 265.61 / 358.6;
+    width: min(100%, 26rem);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
   }
 }

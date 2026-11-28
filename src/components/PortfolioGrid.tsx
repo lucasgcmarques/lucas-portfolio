@@ -30,7 +30,7 @@ export function PortfolioGrid({ projects, lang, labels }: { projects: Project[];
             <button
               key={name ?? "all"}
               type="button"
-              className={styles.filter}
+              className={`label ${styles.filter}`}
               aria-pressed={active === name}
               onClick={() => setActive(name)}
             >

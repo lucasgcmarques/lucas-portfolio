@@ -82,7 +82,13 @@ src/
     notion/            cliente da API, tipos e leitura das colunas
     projects.ts        busca e monta os projetos
     site.ts            textos e contatos fixos
-  fonts/               Anybody e Atkinson Hyperlegible Next (licença OFL)
 ```
+
+## Identidade visual
+
+- Preto e branco, como a logo e a loja. A logo vem dos SVGs da marca (`src/components/logo-paths.ts`).
+- Fonte: Acumin Variable, carregada de um Web Project do Adobe Fonts. O link e o nome da fonte ficam no CMS, na aba Fonte. Os arquivos da Acumin não ficam no repositório. Sem link, o site usa a Roboto Flex como fonte provisória.
+- Títulos com `MixedTitle`: a primeira palavra em Black condensada e o resto em Thin, em itálico. Os eixos ficam em `--w` (peso), `--d` (largura) e `--s` (inclinação), no `globals.css`. Para deixar o texto corrido reto, mude `--slnt-text` para 0.
+- Loja: o endereço fica no CMS, na aba Loja. `/loja` sempre leva para o endereço atual.
 
 Os arquivos enviados ao Notion têm links que expiram em 1 hora; por isso as imagens passam por `/api/media`, que sempre busca um link novo.

@@ -4,7 +4,11 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { artCategories } from "@/lib/art";
 import { uniqueSlugs } from "@/lib/slug";
 import {
+  defaultFont,
+  defaultStore,
   extraLangs,
+  safeHttpsUrl,
+  safeKitUrl,
   isVideoUrl,
   missingTranslations,
   newId,
@@ -12,6 +16,8 @@ import {
   type ExtraLang,
   type ProjectTranslation,
   type ContactContent,
+  type FontContent,
+  type StoreContent,
   type Photo,
   type ProjectEntry,
   type SiteContent,
@@ -22,7 +28,7 @@ import { BankButton, MediaBankProvider } from "./MediaBank";
 import { uploadMedia } from "./upload";
 import styles from "./admin.module.css";
 
-type Tab = "portfolio" | "art" | "about" | "contact" | "hero";
+type Tab = "portfolio" | "art" | "about" | "contact" | "hero" | "store" | "font";
 /** Idioma que o CMS está editando. "pt" é o texto principal. */
 type EditLang = "pt" | ExtraLang;
 
@@ -38,6 +44,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "about", label: "Sobre" },
   { id: "contact", label: "Contato" },
   { id: "hero", label: "Home" },
+  { id: "store", label: "Loja" },
+  { id: "font", label: "Fonte" },
 ];
 
 const SIZES: { value: ArtEntry["size"]; label: string }[] = [
@@ -230,6 +238,15 @@ export function AdminEditor({
             />
             <p className={styles.muted}>Os projetos em destaque da Home são os marcados como “Destaque” no Portfólio.</p>
           </section>
+        ) : null}
+        {tab === "store" ? (
+          <StoreEditor
+            store={content.store ?? defaultStore}
+            onChange={(store) => setContent((c) => ({ ...c, store }))}
+          />
+        ) : null}
+        {tab === "font" ? (
+          <FontEditor font={content.font ?? defaultFont} onChange={(font) => setContent((c) => ({ ...c, font }))} />
         ) : null}
       </main>
       </MediaBankProvider>
@@ -796,6 +813,54 @@ function ArtEditor({
         )}
       </ul>
       {lightbox}
+    </section>
+  );
+}
+
+/* ---------- Loja ---------- */
+
+function StoreEditor({ store, onChange }: { store: StoreContent; onChange: (s: StoreContent) => void }) {
+  const valid = safeHttpsUrl(store.url);
+  return (
+    <section className={styles.form}>
+      <h2 className={styles.sectionTitle}>Loja</h2>
+      <p className={styles.muted}>
+        O botão “Loja” do menu, o link do rodapé, o convite da Home e o endereço curto <code>/loja</code> levam para
+        este link. Quando a loja mudar de domínio, troque aqui e salve: o site todo passa a usar o novo endereço.
+      </p>
+      <TextField label="Endereço da loja (https://…)" type="url" value={store.url} onChange={(url) => onChange({ ...store, url })} />
+      {store.url && !valid ? <p className={styles.warn}>O endereço precisa começar com https://</p> : null}
+      {valid ? (
+        <p className={styles.muted}>
+          <a href={valid} target="_blank" rel="noopener noreferrer">
+            Abrir a loja ↗
+          </a>
+        </p>
+      ) : null}
+      <label className={styles.check}>
+        <input type="checkbox" checked={store.enabled} onChange={(e) => onChange({ ...store, enabled: e.target.checked })} />
+        <span>Mostrar a loja no site</span>
+      </label>
+    </section>
+  );
+}
+
+/* ---------- Fonte ---------- */
+
+function FontEditor({ font, onChange }: { font: FontContent; onChange: (f: FontContent) => void }) {
+  const valid = safeKitUrl(font.kitUrl);
+  return (
+    <section className={styles.form}>
+      <h2 className={styles.sectionTitle}>Fonte (Adobe Fonts)</h2>
+      <p className={styles.muted}>
+        A Acumin Variable vem de um Web Project do Adobe Fonts. Em fonts.adobe.com, abra o projeto, copie o link de
+        incorporação (<code>https://use.typekit.net/xxxxxxx.css</code>) e o nome do <code>font-family</code>. No projeto,
+        libere os domínios do site (olhonegro.vercel.app e o domínio próprio, se houver). Sem link, o site usa uma
+        fonte provisória parecida.
+      </p>
+      <TextField label="Link do Web Project" type="url" value={font.kitUrl} onChange={(kitUrl) => onChange({ ...font, kitUrl })} />
+      {font.kitUrl && !valid ? <p className={styles.warn}>O link precisa ser do tipo https://use.typekit.net/xxxxxxx.css</p> : null}
+      <TextField label="Nome da fonte (font-family)" value={font.family} onChange={(family) => onChange({ ...font, family })} />
     </section>
   );
 }

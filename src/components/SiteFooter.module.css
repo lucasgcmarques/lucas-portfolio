@@ -3,37 +3,57 @@
   border-top: 1px solid var(--line);
 }
 
-.inner {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-l) var(--space-m);
-  padding-block: var(--space-l) var(--space-m);
+/* Depois da faixa preta da loja, o rodapé encosta nela. */
+main:has(> :last-child[aria-labelledby="loja"]) + .footer {
+  margin-top: 0;
+  border-top: 0;
 }
 
-.cta {
-  grid-column: 1 / -1;
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding-block: var(--space-xl) var(--space-l);
 }
 
 .lead {
-  color: var(--ash);
-  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: var(--step-1);
+  margin-bottom: 0.75rem;
 }
 
-.email {
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 700;
-  /* cabe em uma linha: ~24 caracteres na largura expandida */
-  font-size: clamp(1.15rem, 4.6vw, 4.4rem);
+a.email {
+  font-size: clamp(1.5rem, 5.4vw, 5.4rem);
   line-height: 1;
-  letter-spacing: -0.02em;
+  text-transform: none;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.email:hover {
+a.email:hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
+}
+
+/* Linha de baixo, como a da loja: logo, links e direitos. */
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m) var(--space-l);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1);
+}
+
+.brand {
+  line-height: 0;
+}
+
+.logo {
+  height: 1.1rem;
+  width: auto;
+  aspect-ratio: 498 / 101.8;
 }
 
 .links {
@@ -42,27 +62,18 @@
   gap: 0.5rem 1.5rem;
 }
 
-.links a {
-  text-decoration: none;
-}
-
-.links a:hover {
-  text-decoration: underline;
-}
-
 .legal {
-  color: var(--ash);
-  font-size: var(--step--1);
-  justify-self: end;
-  align-self: end;
+  margin-left: auto;
+  color: var(--muted);
 }
 
-@media (max-width: 640px) {
-  .inner {
-    grid-template-columns: 1fr;
+@media (max-width: 720px) {
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .legal {
-    justify-self: start;
+    margin-left: 0;
   }
 }

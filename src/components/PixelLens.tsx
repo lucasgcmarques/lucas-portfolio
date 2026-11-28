@@ -126,7 +126,7 @@ export function PixelLens({ children, className, border = true, radius = 180, pi
         const drawMedia = () =>
           context!.drawImage(small, place.x / pixel, place.y / pixel, place.drawW / pixel, place.drawH / pixel);
         drawMedia();
-        // Se houver um shader por cima da imagem (GradientMask), a versão
+        // Se houver um shader por cima da imagem (shader), a versão
         // pixelizada leva a mesma cor, recortada pelo desenho da imagem.
         const tint = [...wrap!.querySelectorAll("canvas")].find((c) => c !== canvas);
         if (tint && tint.width > 0) {
