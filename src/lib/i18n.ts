@@ -38,7 +38,7 @@ const pt = {
   disciplines: ["VJ", "Performance", "Arte visual", "Programação", "Animação", "Design"],
   tagline: "Criação sem limites.",
 
-  nav: { portfolio: "Portfólio", art: "Art", about: "Sobre", contact: "Contato", main: "Principal", language: "Idioma", openMenu: "Abrir menu", closeMenu: "Fechar menu" },
+  nav: { portfolio: "Portfólio", art: "Art", about: "Sobre", contact: "Contato", store: "Loja", newTab: "abre em outra aba", main: "Principal", language: "Idioma", openMenu: "Abrir menu", closeMenu: "Fechar menu" },
   skipLink: "Pular para o conteúdo",
   homeLabel: "VJ Olho Negro, página inicial",
 
@@ -48,6 +48,7 @@ const pt = {
     featured: "Trabalhos em destaque",
     allProjects: (n: number) => `Todos os ${n} projetos`,
     credits: "Palcos e artistas",
+    store: { title: "Loja oficial", text: "Camisetas, moletons e pôsteres com a arte do Olho Negro.", cta: "Ver a loja" },
   },
 
   portfolio: {
@@ -141,7 +142,7 @@ const en: Dictionary = {
   disciplines: ["VJ", "Performance", "Visual Art", "Programming", "Animation", "Design"],
   tagline: "Creation beyond limits.",
 
-  nav: { portfolio: "Portfolio", art: "Art", about: "About", contact: "Contact", main: "Main", language: "Language", openMenu: "Open menu", closeMenu: "Close menu" },
+  nav: { portfolio: "Portfolio", art: "Art", about: "About", contact: "Contact", store: "Shop", newTab: "opens in a new tab", main: "Main", language: "Language", openMenu: "Open menu", closeMenu: "Close menu" },
   skipLink: "Skip to content",
   homeLabel: "VJ Olho Negro, home",
 
@@ -151,6 +152,7 @@ const en: Dictionary = {
     featured: "Featured work",
     allProjects: (n: number) => `All ${n} projects`,
     credits: "Stages and artists",
+    store: { title: "Official shop", text: "T-shirts, hoodies and posters featuring Olho Negro artwork.", cta: "Visit the shop" },
   },
 
   portfolio: {
@@ -242,7 +244,7 @@ const fr: Dictionary = {
   disciplines: ["VJ", "Performance", "Art visuel", "Programmation", "Animation", "Design"],
   tagline: "Création sans limites.",
 
-  nav: { portfolio: "Portfolio", art: "Art", about: "À propos", contact: "Contact", main: "Principal", language: "Langue", openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu" },
+  nav: { portfolio: "Portfolio", art: "Art", about: "À propos", contact: "Contact", store: "Boutique", newTab: "s’ouvre dans un nouvel onglet", main: "Principal", language: "Langue", openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu" },
   skipLink: "Aller au contenu",
   homeLabel: "VJ Olho Negro, accueil",
 
@@ -252,6 +254,7 @@ const fr: Dictionary = {
     featured: "Projets à la une",
     allProjects: (n: number) => `Les ${n} projets`,
     credits: "Scènes et artistes",
+    store: { title: "Boutique officielle", text: "T-shirts, sweats et affiches avec l’art d’Olho Negro.", cta: "Voir la boutique" },
   },
 
   portfolio: {

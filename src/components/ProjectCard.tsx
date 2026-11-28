@@ -2,6 +2,7 @@ import Link from "next/link";
 import { href, type Locale } from "@/lib/i18n";
 import type { Project } from "@/lib/projects";
 import { MediaFrame } from "./MediaFrame";
+import { MixedTitle } from "./MixedTitle";
 import { PixelLens } from "./PixelLens";
 import styles from "./ProjectCard.module.css";
 
@@ -15,8 +16,6 @@ type Props = {
 };
 
 export function ProjectCard({ project, lang, size = "default", priority = false, headingLevel = "h3" }: Props) {
-  const Heading = headingLevel;
-
   return (
     <article className={`${styles.card} ${size === "wide" ? styles.wide : ""}`}>
       <Link href={href(lang, `/portfolio/${project.slug}`)} className={styles.link}>
@@ -28,7 +27,7 @@ export function ProjectCard({ project, lang, size = "default", priority = false,
           )}
         </PixelLens>
         <div className={styles.caption}>
-          <Heading className={styles.title}>{project.title}</Heading>
+          <MixedTitle as={headingLevel} text={project.title} className={styles.title} />
           <p className={styles.meta}>
             {project.year ? <span>{project.year}</span> : null}
             {project.category ? <span>{project.category}</span> : null}

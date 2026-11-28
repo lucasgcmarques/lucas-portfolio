@@ -1,39 +1,71 @@
+/*
+ * Identidade Olho Negro: preto e branco, como a logo e a loja.
+ * Fonte: Acumin Variable (Adobe Fonts), sempre em itálico, brincando com os
+ * pesos: a primeira parte dos títulos em Black condensada, o resto em Thin.
+ */
+
+/* Eixos da fonte como propriedades registradas: herdam e podem ser animados
+   (o peso muda com transição no hover). */
+@property --w {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 300;
+}
+
+@property --d {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 100;
+}
+
+@property --s {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
-  /* Cor: o preto é o palco; a cor vem dos trabalhos. */
-  --black: #000000;
-  --bone: #ededE8;
-  --ash: #8a8a85;
-  --line: #262626;
-  --uv: #a496ff;
-  /* Vermelho do site: logo, botões e detalhes. É o teto: nenhum vermelho pode
-     ser mais forte (mais saturado ou mais vivo) que este; só igual ou mais suave. */
+  /* Cor */
+  --bg: #ffffff;
+  --fg: #0d0d0d;
+  --muted: #6b6b6b;
+  --line: #e6e6e6;
+  /* Fundo das imagens enquanto carregam, como os produtos da loja. */
+  --soft: #f3f3f3;
+  --ink: #000000;
+  --paper: #ffffff;
+  /* Só a bolinha que segue o mouse no topo da Home. */
   --red: #9c1d23;
 
-  /* Tipo */
-  --font-display: var(--font-doto), ui-monospace, monospace;
-  --font-text: var(--font-martian), ui-monospace, "SFMono-Regular", Menlo, monospace;
-  /* OLHO NEGRO do hero: JRK variável (alternativas: --font-courbe, --font-jrk, --font-anybody). */
-  --font-wordmark: var(--font-jrk-olho-negro), var(--font-anybody), "Arial Narrow", system-ui, sans-serif;
+  /* Tipo. --font-brand vem do layout: a Acumin do Adobe Fonts, ou uma fonte
+     provisória enquanto o Web Project não estiver configurado no CMS. */
+  --font-brand-stack: var(--font-brand, "Arial Narrow"), "Arial Narrow", system-ui, sans-serif;
+  /* Inclinação (eixo slnt). Negativo inclina para a direita, como a logo. */
+  --slnt: -12;
+  /* Inclinação do texto corrido: mude para 0 se a leitura longa cansar. */
+  --slnt-text: -12;
+  /* Largura dos títulos: 50 = ExtraCondensed. */
+  --wdth-display: 50;
+  --wdth-label: 80;
 
-  /* Escala (razão 1.25 sobre 17px) */
-  --step--1: 0.85rem;
+  /* Escala */
+  --step--1: 0.875rem;
   --step-0: 1.0625rem;
-  --step-1: 1.33rem;
-  --step-2: 1.66rem;
-  --step-3: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
-  --step-4: clamp(2.4rem, 1.4rem + 4.2vw, 4.6rem);
-  --step-5: clamp(3rem, 1rem + 8vw, 8.5rem);
+  --step-1: 1.35rem;
+  --step-2: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+  --step-3: clamp(2rem, 1.4rem + 2.4vw, 3.4rem);
+  --step-4: clamp(2.8rem, 1.6rem + 5vw, 6rem);
+  --step-5: clamp(3.4rem, 1.4rem + 9vw, 10rem);
 
-  /* Espaço */
-  /* Altura fixa do header: o hero começa exatamente onde ele termina. */
+  /* Espaço: generoso, a página respira. */
   --header-h: 4rem;
-  --gutter: clamp(16px, 4vw, 56px);
+  --gutter: clamp(20px, 5vw, 80px);
   --space-s: 0.75rem;
   --space-m: 1.5rem;
-  --space-l: clamp(2.5rem, 2rem + 2vw, 4rem);
-  --space-xl: clamp(4rem, 3rem + 5vw, 9rem);
-  --measure: 66ch;
-  --max-width: 1680px;
+  --space-l: clamp(3rem, 2.4rem + 2.6vw, 5rem);
+  --space-xl: clamp(5rem, 3.5rem + 7vw, 11rem);
+  --measure: 62ch;
+  --max-width: 1440px;
 }
 
 *,
@@ -42,28 +74,45 @@
   box-sizing: border-box;
 }
 
+/* Cada elemento repassa os eixos para a fonte; basta mudar --w, --d ou --s. */
+html:not([data-admin]) *,
+html:not([data-admin]) *::before,
+html:not([data-admin]) *::after {
+  font-weight: var(--w);
+  font-variation-settings:
+    "wght" var(--w),
+    "wdth" var(--d),
+    "slnt" var(--s);
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--black);
-  color-scheme: dark;
+  background: var(--bg);
+  color-scheme: light;
 }
 
 body {
+  --w: 300;
+  --d: 100;
+  --s: var(--slnt-text);
   margin: 0;
-  /* Martian Mono um pouco condensada: lê melhor em blocos de texto. */
-  font-stretch: 87.5%;
   min-height: 100vh;
-  /* Transparente: o preto vem do html, e assim o fundo de pontinhos
-     (DotField, z-index -1) aparece atrás de todo o conteúdo. */
-  background: transparent;
-  color: var(--bone);
-  font-family: var(--font-text);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-brand-stack);
   font-size: var(--step-0);
   line-height: 1.55;
+  /* Nada de negrito ou itálico simulado: só o que a fonte tem. */
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+b,
+strong {
+  --w: 700;
 }
 
 img,
@@ -88,6 +137,13 @@ blockquote {
   margin: 0;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  font-size: inherit;
+}
+
 ul[role="list"],
 ol[role="list"] {
   list-style: none;
@@ -106,16 +162,92 @@ button {
 }
 
 ::selection {
-  background: var(--bone);
-  color: var(--black);
+  background: var(--fg);
+  color: var(--bg);
 }
 
 :focus-visible {
-  outline: 2px solid var(--uv);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
-/* Utilitários */
+/* ---------- Papéis tipográficos ---------- */
+
+/* Título em duas partes (MixedTitle): primeira palavra Black, resto Thin.
+   --thin muda com o tamanho: 100 nos grandes, 200–300 nos menores. */
+.mixed {
+  --w: 900;
+  --d: var(--wdth-display);
+  --s: var(--slnt);
+  text-transform: uppercase;
+  /* 1: os acentos das maiúsculas (Ê, Í, Ó) não encostam na linha de cima. */
+  line-height: 1;
+  letter-spacing: 0.005em;
+  overflow-wrap: break-word;
+}
+
+.mixed .mixed-rest {
+  --w: var(--thin, 100);
+  transition: --w 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Rótulos, navegação e botões. */
+.label {
+  --w: 600;
+  --d: var(--wdth-label);
+  --s: var(--slnt);
+}
+
+/* Botão: pílula preta, como os botões da loja. */
+.button {
+  --w: 600;
+  --d: var(--wdth-label);
+  --s: var(--slnt);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.85em 1.5em;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  text-decoration: none;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    --w 0.35s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.button:hover,
+.button:focus-visible {
+  --w: 900;
+}
+
+.button-ghost {
+  background: transparent;
+  color: var(--fg);
+}
+
+.button-ghost:hover,
+.button-ghost:focus-visible {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* Link de texto que engorda no hover. */
+.weight-link {
+  text-decoration: none;
+  transition: --w 0.35s ease;
+}
+
+.weight-link:hover,
+.weight-link:focus-visible {
+  --w: 900;
+}
+
+/* ---------- Utilitários ---------- */
 
 .container {
   width: 100%;
@@ -142,8 +274,8 @@ button {
   top: -100px;
   z-index: 100;
   padding: 0.5rem 1rem;
-  background: var(--bone);
-  color: var(--black);
+  background: var(--fg);
+  color: var(--bg);
   text-decoration: none;
 }
 
@@ -151,41 +283,28 @@ button {
   top: 1rem;
 }
 
-/* Títulos de página (Portfólio, Sobre, Contato) */
+/* Títulos de página (Portfólio, Art, Sobre, Contato) */
 .page-title {
-  font-family: var(--font-display);
-  font-stretch: 140%;
-  font-weight: 800;
   font-size: var(--step-5);
-  line-height: 0.88;
-  letter-spacing: -0.02em;
-  padding-top: clamp(7rem, 5rem + 6vw, 11rem);
+  padding-top: calc(var(--header-h) + var(--space-xl));
   padding-bottom: var(--space-l);
 }
 
 .section-title {
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 700;
-  font-size: var(--step-2);
-  line-height: 1.1;
-  margin-bottom: var(--space-m);
+  --thin: 200;
+  font-size: var(--step-3);
+  margin-bottom: var(--space-l);
 }
 
 @media (max-width: 600px) {
   :root {
-    --header-h: 3.25rem;
+    --header-h: 3.5rem;
   }
 
   .page-title {
-    font-size: clamp(2.6rem, 14vw, 4rem);
-    line-height: 1;
-    padding-top: 6rem;
+    font-size: clamp(3rem, 17vw, 5rem);
+    padding-top: calc(var(--header-h) + var(--space-l));
     padding-bottom: var(--space-m);
-  }
-
-  .section-title {
-    font-size: var(--step-1);
   }
 }
 
@@ -198,4 +317,23 @@ button {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- CMS (/admin): mantém o visual escuro e a fonte do sistema ---------- */
+
+html[data-admin] {
+  --bone: #ededE8;
+  --black: #000000;
+  --ash: #8a8a85;
+  --line: #262626;
+  --red: #9c1d23;
+  background: #000;
+  color-scheme: dark;
+}
+
+html[data-admin] body {
+  background: #000;
+  color: var(--bone);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: initial;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArtMosaic } from "@/components/ArtMosaic";
+import { MixedTitle } from "@/components/MixedTitle";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { getArtWorks } from "@/lib/site-content";
 
@@ -19,7 +20,7 @@ export default async function ArtPage({ params }: PageProps<"/[lang]/art">) {
 
   return (
     <div className="container">
-      <h1 className="page-title">{t.title}</h1>
+      <MixedTitle as="h1" text={t.title} className="page-title" />
       <ArtMosaic
         works={works}
         labels={{

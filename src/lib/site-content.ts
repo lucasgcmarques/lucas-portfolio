@@ -1,7 +1,15 @@
 import "server-only";
 import { artWorks, type ArtWork } from "./art";
 import { getContent } from "./content-store";
-import { paragraphs, type ContactContent } from "./content-types";
+import {
+  defaultFont,
+  defaultStore,
+  paragraphs,
+  safeFamily,
+  safeHttpsUrl,
+  safeKitUrl,
+  type ContactContent,
+} from "./content-types";
 import { getDictionary, type Locale } from "./i18n";
 import { site } from "./site";
 
@@ -54,4 +62,19 @@ export async function getArtWorks(lang: Locale = "pt"): Promise<ArtWork[]> {
 export async function getHeroVideo(): Promise<string | undefined> {
   const content = await getContent();
   return content?.heroVideo || undefined;
+}
+
+/** Loja: endereço atual (editável no CMS) ou null se estiver desligada. */
+export async function getStore(): Promise<{ url: string } | null> {
+  const content = await getContent();
+  const store = content?.store ?? defaultStore;
+  const url = safeHttpsUrl(store.url);
+  return store.enabled && url ? { url } : null;
+}
+
+/** Fonte da marca: link do Web Project do Adobe Fonts e o nome da família. */
+export async function getBrandFont(): Promise<{ kitUrl: string | null; family: string }> {
+  const content = await getContent();
+  const font = content?.font ?? defaultFont;
+  return { kitUrl: safeKitUrl(font.kitUrl), family: safeFamily(font.family) };
 }

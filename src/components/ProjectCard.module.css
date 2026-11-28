@@ -7,13 +7,12 @@
   text-decoration: none;
 }
 
+/* Imagem sobre um cinza bem claro, como os produtos da loja. */
 .frame {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: var(--black);
-  outline: 1px solid var(--line);
-  outline-offset: -1px;
+  background: var(--soft);
 }
 
 .wide .frame {
@@ -24,62 +23,54 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.82);
-  transition: filter 300ms ease;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .link:hover .media,
 .link:focus-visible .media {
-  filter: brightness(1);
+  transform: scale(1.025);
 }
 
-/* Sem imagem: linhas de varredura, como uma tela esperando sinal. */
+/* Sem imagem: o cinza claro com linhas finas, como uma tela esperando sinal. */
 .placeholder {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: flex-end;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(237, 237, 232, 0.07) 0,
-    rgba(237, 237, 232, 0.07) 1px,
+    rgb(0 0 0 / 0.05) 0,
+    rgb(0 0 0 / 0.05) 1px,
     transparent 1px,
-    transparent 3px
+    transparent 4px
   );
 }
 
-
-
-
 .caption {
-  padding-top: 0.85rem;
+  padding-top: 1.1rem;
 }
 
 .title {
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-weight: 600;
-  font-size: var(--step-1);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  --thin: 200;
+  font-size: var(--step-2);
+  line-height: 1;
   text-wrap: balance;
 }
 
 .wide .title {
+  --thin: 100;
   font-size: var(--step-3);
+}
+
+/* No hover, a parte fina do título ganha peso. */
+.link:hover .title :global(.mixed-rest),
+.link:focus-visible .title :global(.mixed-rest) {
+  --w: 700;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1rem;
-  margin-top: 0.35rem;
-  color: var(--ash);
+  margin-top: 0.5rem;
+  color: var(--muted);
   font-size: var(--step--1);
-}
-
-.link:hover .title {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
 }

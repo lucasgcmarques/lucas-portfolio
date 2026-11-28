@@ -96,16 +96,58 @@ export type ContactContent = {
   others: { label: string; url: string }[];
 };
 
+/** Loja externa (hoje na YouDraw). O endereço é temporário: troque aqui. */
+export type StoreContent = {
+  url: string;
+  /** Mostra "Loja" no menu, no rodapé e o convite na Home. */
+  enabled: boolean;
+};
+
+/** Fonte da marca, carregada de um Web Project do Adobe Fonts. */
+export type FontContent = {
+  /** Link de incorporação: https://use.typekit.net/xxxxxxx.css */
+  kitUrl: string;
+  /** Nome do font-family que o Adobe Fonts informa (ex.: acumin-variable). */
+  family: string;
+};
+
+export const defaultStore: StoreContent = { url: "https://youdraw.store/olhonegro", enabled: true };
+export const defaultFont: FontContent = { kitUrl: "", family: "acumin-variable" };
+
 export type SiteContent = {
   version: 1;
   updatedAt: string;
-  /** Vídeo que passa por dentro das letras OLHO NEGRO. */
+  /** Vídeo que passa por dentro da logo OLHO NEGRO. */
   heroVideo: string;
   projects: ProjectEntry[];
   art: ArtEntry[];
   about: AboutContent;
   contact: ContactContent;
+  /** Opcionais: conteúdos salvos antes de existirem usam os valores padrão. */
+  store?: StoreContent;
+  font?: FontContent;
 };
+
+/** Aceita só links https (a loja muda de domínio, mas nunca para outro protocolo). */
+export function safeHttpsUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Link do Adobe Fonts válido: https://use.typekit.net/<id>.css */
+export function safeKitUrl(value: string): string | null {
+  const match = value.trim().match(/^https:\/\/use\.typekit\.net\/([a-z0-9]+)\.css$/i);
+  return match ? `https://use.typekit.net/${match[1]}.css` : null;
+}
+
+/** Nome de fonte seguro para ir dentro do CSS. */
+export function safeFamily(value: string): string {
+  return value.trim().replace(/[^a-z0-9 _-]/gi, "") || defaultFont.family;
+}
 
 /** Quantos campos de texto do projeto ainda estão sem tradução no idioma. */
 export function missingTranslations(project: ProjectEntry, lang: ExtraLang): string[] {

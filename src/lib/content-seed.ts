@@ -1,6 +1,6 @@
 import "server-only";
 import { artWorks } from "./art";
-import type { SiteContent } from "./content-types";
+import { defaultFont, defaultStore, type SiteContent } from "./content-types";
 import { getDictionary } from "./i18n";
 import { getSourceProjects } from "./projects";
 import { site } from "./site";
@@ -59,5 +59,7 @@ export async function buildSeedContent(): Promise<SiteContent> {
       instagramUrl: site.contact.instagram.url,
       others: [...site.contact.others],
     },
+    store: { ...defaultStore },
+    font: { ...defaultFont },
   };
 }

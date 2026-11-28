@@ -59,7 +59,7 @@ export function ArtMosaic({ works, labels }: { works: ArtWork[]; labels: Labels 
           <button
             key={category ?? "all"}
             type="button"
-            className={filterStyles.filter}
+            className={`label ${filterStyles.filter}`}
             aria-pressed={active === category}
             onClick={() => choose(category)}
           >
