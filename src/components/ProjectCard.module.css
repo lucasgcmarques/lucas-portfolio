@@ -31,14 +31,14 @@
   transform: scale(1.025);
 }
 
-/* Sem imagem: o cinza claro com linhas finas, como uma tela esperando sinal. */
+/* Sem imagem: o cinza escuro com linhas finas, como uma tela esperando sinal. */
 .placeholder {
   position: absolute;
   inset: 0;
   background-image: repeating-linear-gradient(
     to bottom,
-    rgb(0 0 0 / 0.05) 0,
-    rgb(0 0 0 / 0.05) 1px,
+    rgb(255 255 255 / 0.05) 0,
+    rgb(255 255 255 / 0.05) 1px,
     transparent 1px,
     transparent 4px
   );

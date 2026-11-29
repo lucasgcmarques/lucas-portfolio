@@ -115,6 +115,11 @@ const pt = {
     location: "Baseado em São Paulo. Disponível para trabalhos no Brasil e no exterior.",
   },
 
+  landing: {
+    createdBy: "Created by",
+    contact: "Contact me",
+  },
+
   footer: {
     lead: "Tem um show, festival ou ativação vindo aí?",
     allContacts: "Todos os contatos",
@@ -219,6 +224,11 @@ const en: Dictionary = {
     location: "Based in São Paulo. Available for work in Brazil and abroad.",
   },
 
+  landing: {
+    createdBy: "Created by",
+    contact: "Contact me",
+  },
+
   footer: {
     lead: "Got a show, festival or activation coming up?",
     allContacts: "All contacts",
@@ -319,6 +329,11 @@ const fr: Dictionary = {
     copied: "E-mail copié",
     bandAlt: "Typographie pixelisée à texture chromée formant les mots visual, techno et artista",
     location: "Basé à São Paulo. Disponible pour des projets au Brésil et à l'étranger.",
+  },
+
+  landing: {
+    createdBy: "Created by",
+    contact: "Contact me",
   },
 
   footer: {

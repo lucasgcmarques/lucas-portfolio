@@ -1,0 +1,52 @@
+/* Tela cheia: a página não rola. */
+:global(html):has(.screen) {
+  overflow: hidden;
+}
+
+.screen {
+  --footer-h: 4.5rem;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--header-h) + var(--space-m)) var(--gutter) calc(var(--footer-h) + var(--space-m));
+  overflow: hidden;
+  /* O dedo mexe nas letras em vez de arrastar a tela. */
+  touch-action: none;
+}
+
+/* Rodapé fixo: crédito à esquerda, contato à direita. */
+.footer {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 4.5rem;
+  padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+}
+
+.credit {
+  --w: 900;
+  font-size: var(--step--1);
+  line-height: 1.2;
+}
+
+.by {
+  --w: 200;
+  color: var(--muted);
+}
+
+.contact {
+  flex: none;
+  font-size: var(--step--1);
+}
+
+/* Celular: "Created by" numa linha, o nome na outra. */
+@media (max-width: 480px) {
+  .by {
+    display: block;
+  }
+}
