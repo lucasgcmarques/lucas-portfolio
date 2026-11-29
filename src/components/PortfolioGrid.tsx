@@ -49,7 +49,7 @@ export function PortfolioGrid({ projects, lang, labels }: { projects: Project[];
       </p>
 
       {visible.length > 0 ? (
-        <div className={styles.grid}>
+        <div className={`container ${styles.grid}`}>
           {visible.map((project, index) => (
             <ProjectCard
               key={project.id}

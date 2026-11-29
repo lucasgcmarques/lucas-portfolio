@@ -89,6 +89,8 @@ const pt = {
     instagram: "No Instagram",
     photos: "Fotos",
     openInstagram: "Abrir no Instagram",
+    play: "Tocar o vídeo",
+    pause: "Pausar o vídeo",
   },
 
   about: {
@@ -198,6 +200,8 @@ const en: Dictionary = {
     instagram: "On Instagram",
     photos: "Photos",
     openInstagram: "Open on Instagram",
+    play: "Play the video",
+    pause: "Pause the video",
   },
 
   about: {
@@ -305,6 +309,8 @@ const fr: Dictionary = {
     instagram: "Sur Instagram",
     photos: "Photos",
     openInstagram: "Ouvrir sur Instagram",
+    play: "Lire la vidéo",
+    pause: "Mettre la vidéo en pause",
   },
 
   about: {

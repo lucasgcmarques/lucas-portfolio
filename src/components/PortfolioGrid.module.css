@@ -57,9 +57,10 @@
   opacity: 0.6;
 }
 
-/* Grid de ponta a ponta, sem espaço entre as imagens. */
+/* Grid sem espaço entre as imagens, dentro das margens do site. */
 .grid {
   display: grid;
+  padding-top: var(--gutter);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
