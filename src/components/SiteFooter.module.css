@@ -3,7 +3,7 @@
   border-top: 1px solid var(--line);
 }
 
-/* Depois da faixa preta da loja, o rodapé encosta nela. */
+/* Depois da faixa branca da loja, o rodapé encosta nela. */
 main:has(> :last-child[aria-labelledby="loja"]) + .footer {
   margin-top: 0;
   border-top: 0;
@@ -14,6 +14,23 @@ main:has(> :last-child[aria-labelledby="loja"]) + .footer {
   flex-direction: column;
   gap: var(--space-xl);
   padding-block: var(--space-xl) var(--space-l);
+}
+
+/* Na página de Contato o e-mail já está em destaque: o rodapé não repete. */
+.cta {
+  display: block;
+}
+
+main:has([data-page="contato"]) + .footer .cta {
+  display: none;
+}
+
+main:has([data-page="contato"]) + .footer .inner {
+  padding-top: 0;
+}
+
+main:has([data-page="contato"]) + .footer .bottom {
+  border-top: 0;
 }
 
 .lead {
@@ -53,7 +70,7 @@ a.email:hover {
 .logo {
   height: 1.1rem;
   width: auto;
-  aspect-ratio: 498 / 101.8;
+  aspect-ratio: 511.1 / 101.8;
 }
 
 .links {

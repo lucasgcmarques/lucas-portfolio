@@ -474,7 +474,7 @@ function ProjectsEditor({
           />
           <PhotosField lang={lang} photos={project.photos} onChange={(photos) => update({ photos })} />
           <LinksField
-            label="Vídeos (link do YouTube/Vimeo ou envio do computador; no YouTube, &t=62 começa em 1:02)"
+            label="Vídeos (link do YouTube/Vimeo ou envio do computador; no YouTube, &t=62 começa em 1:02). Vídeo vertical de celular: ponha 9x16 no nome do arquivo (ex.: show-9x16.mp4) para ele aparecer ao lado do título"
             links={project.videos}
             uploadAccept="video/*"
             onChange={(videos) => update({ videos })}

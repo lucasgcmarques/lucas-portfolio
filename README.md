@@ -44,6 +44,11 @@ As categorias **Desenvolvimento** e **Educação** ficam fora do portfólio. Par
 | `NOTION_TOKEN` | sim | o secret da integração |
 | `NOTION_DATABASE_ID` | sim | `9fa47e7d33e34a2b8664977942a65bf7` |
 | `REVALIDATE_SECRET` | recomendada | qualquer senha longa |
+| `GOOGLE_CLIENT_ID` | para o login do CMS | ID do cliente OAuth (Google Cloud → APIs e serviços → Credenciais) |
+| `GOOGLE_CLIENT_SECRET` | para o login do CMS | chave secreta do mesmo cliente |
+| `ADMIN_EMAILS` | para o login do CMS | e-mails que podem entrar no CMS, separados por vírgula |
+| `AUTH_SECRET` | para o login do CMS | texto aleatório longo; assina o cookie de login |
+| `ADMIN_PASSWORD` | não | senha antiga do CMS; só vale enquanto o login com Google não estiver configurado |
 | `HERO_VIDEO_URL` | não | link direto de um .mp4/.webm para a Home |
 | `NOTION_ABOUT_PAGE_ID` | não | ID de uma página do Notion para substituir a biografia |
 | `NEXT_PUBLIC_SITE_URL` | não | domínio final, ex. `https://olhonegro.com` |

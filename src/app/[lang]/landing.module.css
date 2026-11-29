@@ -1,0 +1,65 @@
+/* Tela cheia: a página não rola. */
+:global(html):has(.screen) {
+  overflow: hidden;
+}
+
+.screen {
+  --footer-h: 4.5rem;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--header-h) + var(--space-m)) var(--gutter) calc(var(--footer-h) + var(--space-m));
+  overflow: hidden;
+  /* O dedo mexe nas letras em vez de arrastar a tela. */
+  touch-action: none;
+}
+
+/* Rodapé fixo: quem é e o contato, no canto direito. */
+.footer {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--space-m);
+  min-height: 4.5rem;
+  padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Nome, função e cidade, pequenos e discretos, e o botão de contato. */
+.end {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.who {
+  --w: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.name {
+  --w: 500;
+}
+
+.contact {
+  flex: none;
+  font-size: var(--step--1);
+}
+
+/* Celular: o texto em cima do botão. */
+@media (max-width: 600px) {
+  .end {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+  }
+}

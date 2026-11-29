@@ -14,6 +14,16 @@ export function isVideoFileName(name: string | undefined | null): boolean {
   return Boolean(name && VIDEO_FILE.test(name));
 }
 
+/**
+ * Vídeo vertical (de celular): o nome do arquivo traz "9x16", "vertical" ou
+ * "reel" (ex.: tropical-jazz-9x16.mp4). A página do projeto monta uma
+ * composição própria para ele, ao lado do título.
+ */
+export function isVerticalVideoFile(src: string): boolean {
+  const name = src.split(/[?#]/)[0].split("/").pop() ?? "";
+  return /(^|[-_.])(9x16|vertical|reel)([-_.]|$)/i.test(name) && VIDEO_FILE.test(name);
+}
+
 export function isImageFileName(name: string | undefined | null): boolean {
   return Boolean(name && IMAGE_FILE.test(name));
 }

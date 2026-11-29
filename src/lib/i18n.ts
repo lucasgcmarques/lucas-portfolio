@@ -89,6 +89,8 @@ const pt = {
     instagram: "No Instagram",
     photos: "Fotos",
     openInstagram: "Abrir no Instagram",
+    play: "Tocar o vídeo",
+    pause: "Pausar o vídeo",
   },
 
   about: {
@@ -115,8 +117,12 @@ const pt = {
     location: "Baseado em São Paulo. Disponível para trabalhos no Brasil e no exterior.",
   },
 
+  landing: {
+    contact: "Fale comigo",
+  },
+
   footer: {
-    lead: "Tem um show, festival ou ativação vindo aí?",
+    lead: "Quer trabalhar junto? Vamos conversar.",
     allContacts: "Todos os contatos",
   },
 
@@ -193,6 +199,8 @@ const en: Dictionary = {
     instagram: "On Instagram",
     photos: "Photos",
     openInstagram: "Open on Instagram",
+    play: "Play the video",
+    pause: "Pause the video",
   },
 
   about: {
@@ -219,8 +227,12 @@ const en: Dictionary = {
     location: "Based in São Paulo. Available for work in Brazil and abroad.",
   },
 
+  landing: {
+    contact: "Contact me",
+  },
+
   footer: {
-    lead: "Got a show, festival or activation coming up?",
+    lead: "Want to work together? Let’s talk.",
     allContacts: "All contacts",
   },
 
@@ -295,6 +307,8 @@ const fr: Dictionary = {
     instagram: "Sur Instagram",
     photos: "Photos",
     openInstagram: "Ouvrir sur Instagram",
+    play: "Lire la vidéo",
+    pause: "Mettre la vidéo en pause",
   },
 
   about: {
@@ -321,8 +335,12 @@ const fr: Dictionary = {
     location: "Basé à São Paulo. Disponible pour des projets au Brésil et à l'étranger.",
   },
 
+  landing: {
+    contact: "Me contacter",
+  },
+
   footer: {
-    lead: "Un concert, un festival ou une activation en vue ?",
+    lead: "Envie de travailler ensemble ? Parlons-en.",
     allContacts: "Tous les contacts",
   },
 

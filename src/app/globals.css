@@ -1,5 +1,6 @@
 /*
- * Identidade Olho Negro: preto e branco, como a logo e a loja.
+ * Identidade Olho Negro: fundo preto, texto claro, como a logo.
+ * (Só a loja, na YouDraw, é branca; aqui ela aparece como uma faixa branca.)
  * Fonte: Acumin Variable (Adobe Fonts), sempre em itálico, brincando com os
  * pesos: a primeira parte dos títulos em Black condensada, o resto em Thin.
  */
@@ -26,12 +27,12 @@
 
 :root {
   /* Cor */
-  --bg: #ffffff;
-  --fg: #0d0d0d;
-  --muted: #6b6b6b;
-  --line: #e6e6e6;
-  /* Fundo das imagens enquanto carregam, como os produtos da loja. */
-  --soft: #f3f3f3;
+  --bg: #000000;
+  --fg: #ededE8;
+  --muted: #8a8a85;
+  --line: #262626;
+  /* Fundo das imagens enquanto carregam. */
+  --soft: #111111;
   --ink: #000000;
   --paper: #ffffff;
   /* Só a bolinha que segue o mouse no topo da Home. */
@@ -89,7 +90,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--bg);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {

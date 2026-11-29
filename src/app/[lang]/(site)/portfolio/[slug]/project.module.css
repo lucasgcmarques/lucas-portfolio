@@ -29,6 +29,39 @@
   font-size: var(--step--1);
 }
 
+/* Com vídeo vertical: texto à esquerda, o vídeo 9:16 à direita, alinhados
+   pelo topo. O título encolhe um pouco para caber na coluna. */
+.withReel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nav reel"
+    "intro reel";
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(2rem, 5vw, 6rem);
+  align-items: start;
+}
+
+.withReel .topNav {
+  grid-area: nav;
+}
+
+.withReel .intro {
+  grid-area: intro;
+  align-self: center;
+}
+
+.withReel > figure {
+  grid-area: reel;
+  justify-self: end;
+  /* Cabe inteiro na tela, do topo da página até a borda de baixo. */
+  width: min(100%, calc((100svh - var(--header-h) - var(--space-l) - var(--space-m)) * 9 / 16));
+}
+
+.withReel .title {
+  font-size: var(--step-4);
+}
+
 .title {
   font-size: var(--step-5);
   max-width: 14ch;
@@ -141,6 +174,22 @@
 .pagerLink:hover .pagerTitle :global(.mixed-rest),
 .pagerLink:focus-visible .pagerTitle :global(.mixed-rest) {
   --w: 700;
+}
+
+@media (max-width: 820px) {
+  .withReel {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "nav"
+      "intro"
+      "reel";
+    row-gap: var(--space-l);
+  }
+
+  .withReel > figure {
+    justify-self: stretch;
+    width: 100%;
+  }
 }
 
 @media (max-width: 600px) {

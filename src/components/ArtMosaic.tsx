@@ -53,22 +53,24 @@ export function ArtMosaic({ works, labels }: { works: ArtWork[]; labels: Labels 
 
   return (
     <>
-      <div className={filterStyles.filters} role="group" aria-label={labels.filterLabel}>
-        {/* Categoria sem nenhum trabalho não aparece no filtro. */}
-        {[null, ...artCategories.filter((c) => works.some((work) => work.category === c))].map((category) => (
-          <button
-            key={category ?? "all"}
-            type="button"
-            className={`label ${filterStyles.filter}`}
-            aria-pressed={active === category}
-            onClick={() => choose(category)}
-          >
-            {category ?? labels.all}
-            <span className={filterStyles.count}>
-              {category === null ? works.length : works.filter((work) => work.category === category).length}
-            </span>
-          </button>
-        ))}
+      <div className={filterStyles.bar}>
+        <div className={filterStyles.filters} role="group" aria-label={labels.filterLabel}>
+          {/* Categoria sem nenhum trabalho não aparece no filtro. */}
+          {[null, ...artCategories.filter((c) => works.some((work) => work.category === c))].map((category) => (
+            <button
+              key={category ?? "all"}
+              type="button"
+              className={`label ${filterStyles.filter}`}
+              aria-pressed={active === category}
+              onClick={() => choose(category)}
+            >
+              {category ?? labels.all}
+              <span className={filterStyles.count}>
+                {category === null ? works.length : works.filter((work) => work.category === category).length}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <p className="visually-hidden" aria-live="polite">
@@ -108,7 +110,7 @@ export function ArtMosaic({ works, labels }: { works: ArtWork[]; labels: Labels 
           ))}
         </ul>
       ) : (
-        <p className={filterStyles.empty}>{labels.empty}</p>
+        <p className={`container ${filterStyles.empty}`}>{labels.empty}</p>
       )}
 
       {hasMore ? <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" /> : null}

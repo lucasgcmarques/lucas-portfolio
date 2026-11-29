@@ -833,3 +833,10 @@ img.preview {
 .photo input[data-missing] {
   border-color: #d9822b;
 }
+
+/* Formulário de senha dentro do cartão de login. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

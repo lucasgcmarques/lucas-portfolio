@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArtMosaic } from "@/components/ArtMosaic";
-import { MixedTitle } from "@/components/MixedTitle";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { getArtWorks } from "@/lib/site-content";
+import styles from "../portfolio/portfolio.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/art">): Promise<Metadata> {
   const { lang } = await params;
@@ -19,8 +19,9 @@ export default async function ArtPage({ params }: PageProps<"/[lang]/art">) {
   const works = await getArtWorks(lang);
 
   return (
-    <div className="container">
-      <MixedTitle as="h1" text={t.title} className="page-title" />
+    // Sem título visível: barra de categorias e o mosaico de ponta a ponta.
+    <div className={styles.page}>
+      <h1 className="visually-hidden">{t.title}</h1>
       <ArtMosaic
         works={works}
         labels={{

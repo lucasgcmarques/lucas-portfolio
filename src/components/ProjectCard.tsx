@@ -13,11 +13,14 @@ type Props = {
   size?: "default" | "wide";
   priority?: boolean;
   headingLevel?: "h2" | "h3";
+  /** "tile": só a imagem, colada nas vizinhas; o título aparece por cima. */
+  variant?: "card" | "tile";
 };
 
-export function ProjectCard({ project, lang, size = "default", priority = false, headingLevel = "h3" }: Props) {
+export function ProjectCard({ project, lang, size = "default", priority = false, headingLevel = "h3", variant = "card" }: Props) {
+  const classes = [styles.card, size === "wide" ? styles.wide : "", variant === "tile" ? styles.tile : ""];
   return (
-    <article className={`${styles.card} ${size === "wide" ? styles.wide : ""}`}>
+    <article className={classes.filter(Boolean).join(" ")}>
       <Link href={href(lang, `/portfolio/${project.slug}`)} className={styles.link}>
         <PixelLens className={styles.frame}>
           {project.thumbnail ? (

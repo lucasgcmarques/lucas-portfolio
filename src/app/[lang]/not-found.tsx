@@ -12,7 +12,7 @@ export default function NotFound() {
   const t = getDictionary(lang).notFound;
 
   return (
-    <div className="container">
+    <main id="conteudo" className="container">
       <MixedTitle as="h1" text={t.title} className="page-title" />
       <p style={{ maxWidth: "48ch", color: "var(--muted)", fontSize: "var(--step-1)" }}>
         {t.before}{" "}
@@ -21,6 +21,6 @@ export default function NotFound() {
         </Link>
         .
       </p>
-    </div>
+    </main>
   );
 }

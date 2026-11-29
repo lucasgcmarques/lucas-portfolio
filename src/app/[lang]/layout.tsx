@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Roboto_Flex } from "next/font/google";
 import { preconnect } from "react-dom";
-import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site, siteUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
@@ -53,7 +52,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 
 export const viewport: Viewport = {
   themeColor: "#000000",
-  colorScheme: "light",
+  colorScheme: "dark",
 };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -85,8 +84,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           storeUrl={store?.url ?? null}
           languages={locales.map((l) => ({ code: l, name: getDictionary(l).languageName }))}
         />
-        <main id="conteudo">{children}</main>
-        <SiteFooter lang={lang} />
+        {/* Cada grupo de páginas põe o próprio <main id="conteudo">. */}
+        {children}
       </body>
     </html>
   );

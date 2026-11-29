@@ -27,7 +27,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contato
   ];
 
   return (
-    <div className={`container ${styles.page}`}>
+    <div className={`container ${styles.page}`} data-page="contato">
       <MixedTitle as="h1" text={t.title} className="page-title" />
 
       <section className={styles.primary} aria-labelledby="email-label">

@@ -1,0 +1,32 @@
+.title {
+  width: min(100%, 1500px);
+  line-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* As letras podem esticar para fora da caixa sem serem cortadas. */
+.wide,
+.stacked {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.stacked {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .title {
+    width: min(100%, 26rem);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .stacked {
+    display: block;
+  }
+}

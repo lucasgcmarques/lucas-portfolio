@@ -6,11 +6,12 @@ import { LightboxGroup, type LightboxItem } from "@/components/Lightbox";
 import { MediaFrame } from "@/components/MediaFrame";
 import { ProjectMedia } from "@/components/ProjectMedia";
 import { PixelLens } from "@/components/PixelLens";
+import { ReelVideo } from "@/components/ReelVideo";
 import { NotionBlocks } from "@/components/notion/NotionBlocks";
 import { VideoEmbed } from "@/components/notion/VideoEmbed";
 import { formatDateRange } from "@/lib/format";
 import { getDictionary, hasLocale, href, locales } from "@/lib/i18n";
-import { parseVideo } from "@/lib/media";
+import { isVerticalVideoFile, parseVideo } from "@/lib/media";
 import { paragraphs } from "@/lib/content-types";
 import { getBlocks, getProjectBySlug, getProjects, type Media } from "@/lib/projects";
 import styles from "./project.module.css";
@@ -65,13 +66,17 @@ export default async function ProjectPage({ params }: Props) {
   const prev = hasSiblings ? projects[(index - 1 + projects.length) % projects.length] : null;
   const next = hasSiblings ? projects[(index + 1) % projects.length] : null;
 
-  const videos = [project.videoUrl, ...project.videos]
+  const allVideos = [project.videoUrl, ...project.videos]
     .map((url) => parseVideo(url))
     .filter((video) => video !== null);
+  // Vídeo vertical (edição de celular): vai para o topo, ao lado do título,
+  // numa composição própria. Os outros vídeos seguem abaixo, como antes.
+  const reel = allVideos.find((video) => video.provider === "file" && isVerticalVideoFile(video.src));
+  const videos = allVideos.filter((video) => video !== reel);
   // Sem Capa, a primeira foto vira a capa — a não ser que o projeto tenha
   // vídeo: aí o vídeo abre a página e todas as fotos ficam na galeria abaixo.
   const localCover: Media | null =
-    !project.cover && videos.length === 0 && project.photos[0]
+    !project.cover && allVideos.length === 0 && project.photos[0]
       ? { kind: "image", src: project.photos[0].src }
       : null;
   const cover = project.cover ?? localCover;
@@ -88,7 +93,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article className="container">
-      <header className={styles.header}>
+      <header className={`${styles.header} ${reel ? styles.withReel : ""}`}>
         <div className={styles.topNav}>
           <p className={styles.back}>
             <Link href={href(lang, "/portfolio")} className="label weight-link">
@@ -101,35 +106,40 @@ export default async function ProjectPage({ params }: Props) {
             </Link>
           ) : null}
         </div>
-        <MixedTitle as="h1" text={project.title} className={styles.title} />
-        {project.description ? <p className={styles.lead}>{project.description}</p> : null}
+        <div className={styles.intro}>
+          <MixedTitle as="h1" text={project.title} className={styles.title} />
+          {project.description ? <p className={styles.lead}>{project.description}</p> : null}
 
-        <dl className={styles.facts}>
-          {when ? (
-            <div>
-              <dt>{t.date}</dt>
-              <dd>{when}</dd>
-            </div>
-          ) : null}
-          {project.location ? (
-            <div>
-              <dt>{t.location}</dt>
-              <dd>{project.location}</dd>
-            </div>
-          ) : null}
-          {project.category ? (
-            <div>
-              <dt>{t.category}</dt>
-              <dd>{project.category}</dd>
-            </div>
-          ) : null}
-          {project.tags.length > 0 ? (
-            <div>
-              <dt>{t.tags}</dt>
-              <dd>{project.tags.join(", ")}</dd>
-            </div>
-          ) : null}
-        </dl>
+          <dl className={styles.facts}>
+            {when ? (
+              <div>
+                <dt>{t.date}</dt>
+                <dd>{when}</dd>
+              </div>
+            ) : null}
+            {project.location ? (
+              <div>
+                <dt>{t.location}</dt>
+                <dd>{project.location}</dd>
+              </div>
+            ) : null}
+            {project.category ? (
+              <div>
+                <dt>{t.category}</dt>
+                <dd>{project.category}</dd>
+              </div>
+            ) : null}
+            {project.tags.length > 0 ? (
+              <div>
+                <dt>{t.tags}</dt>
+                <dd>{project.tags.join(", ")}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+        {reel && reel.provider === "file" ? (
+          <ReelVideo src={reel.src} title={project.title} labels={{ play: t.play, pause: t.pause }} />
+        ) : null}
       </header>
 
       <LightboxGroup

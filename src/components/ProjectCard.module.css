@@ -31,14 +31,14 @@
   transform: scale(1.025);
 }
 
-/* Sem imagem: o cinza claro com linhas finas, como uma tela esperando sinal. */
+/* Sem imagem: o cinza escuro com linhas finas, como uma tela esperando sinal. */
 .placeholder {
   position: absolute;
   inset: 0;
   background-image: repeating-linear-gradient(
     to bottom,
-    rgb(0 0 0 / 0.05) 0,
-    rgb(0 0 0 / 0.05) 1px,
+    rgb(255 255 255 / 0.05) 0,
+    rgb(255 255 255 / 0.05) 1px,
     transparent 1px,
     transparent 4px
   );
@@ -73,4 +73,46 @@
   margin-top: 0.5rem;
   color: var(--muted);
   font-size: var(--step--1);
+}
+
+/* ---------- Tile: grid do Portfólio, imagens coladas ---------- */
+
+.tile .frame {
+  aspect-ratio: 4 / 3;
+}
+
+/* Título por cima da imagem, embaixo, sobre um degradê escuro. */
+.tile .link {
+  position: relative;
+}
+
+.tile .caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 3rem clamp(1rem, 1.6vw, 1.5rem) clamp(0.9rem, 1.4vw, 1.3rem);
+  background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.35) 60%, transparent);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.tile .title {
+  font-size: var(--step-1);
+}
+
+.tile .meta {
+  margin-top: 0.35rem;
+  color: rgb(255 255 255 / 0.65);
+  font-size: 0.75rem;
+}
+
+/* Com mouse, o título só aparece ao passar por cima. */
+@media (hover: hover) {
+  .tile .caption {
+    opacity: 0;
+  }
+
+  .tile .link:hover .caption,
+  .tile .link:focus-visible .caption {
+    opacity: 1;
+  }
 }
