@@ -21,11 +21,11 @@
   color: var(--paper);
 }
 
-/* Logo horizontal (olho + OLHO NEGRO), proporção 498 × 101.8. */
+/* Logo horizontal (olho + OLHO NEGRO), proporção 511.1 × 101.8. */
 .logo {
   height: 1.55rem;
   width: auto;
-  aspect-ratio: 498 / 101.8;
+  aspect-ratio: 511.1 / 101.8;
 }
 
 /* Só o olho: telas muito estreitas. */

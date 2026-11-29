@@ -118,8 +118,7 @@ const pt = {
   },
 
   landing: {
-    createdBy: "Created by",
-    contact: "Contact me",
+    contact: "Fale comigo",
   },
 
   footer: {
@@ -229,7 +228,6 @@ const en: Dictionary = {
   },
 
   landing: {
-    createdBy: "Created by",
     contact: "Contact me",
   },
 
@@ -338,8 +336,7 @@ const fr: Dictionary = {
   },
 
   landing: {
-    createdBy: "Created by",
-    contact: "Contact me",
+    contact: "Me contacter",
   },
 
   footer: {

@@ -7,8 +7,8 @@ import styles from "./landing.module.css";
 
 /**
  * Home em tela cheia, sem rolagem: o header de sempre em cima, OLHONEGRO com
- * letras elásticas no meio e um rodapé fixo embaixo (crédito à esquerda; quem
- * é e o contato à direita). A home com projetos, créditos e loja continua em
+ * letras elásticas no meio e um rodapé fixo embaixo, à direita: quem é e o
+ * botão de contato. A home com projetos, créditos e loja continua em
  * /home.
  */
 export default async function LandingPage({ params }: PageProps<"/[lang]">) {
@@ -23,9 +23,6 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
       </main>
 
       <footer className={styles.footer}>
-        <p className={`label ${styles.credit}`}>
-          <span className={styles.by}>{t.landing.createdBy}</span> {site.person}
-        </p>
         <div className={styles.end}>
           <p className={`label ${styles.who}`}>
             <span className={styles.name}>{site.person}</span>

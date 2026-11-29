@@ -2,8 +2,7 @@ import Link from "next/link";
 import { getDictionary, href, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { getContact, getStore } from "@/lib/site-content";
-import { Logo } from "./Logo";
-import { horizontal } from "./logo-paths";
+import { BrandLogo } from "./BrandLogo";
 import styles from "./SiteFooter.module.css";
 
 export async function SiteFooter({ lang }: { lang: Locale }) {
@@ -23,7 +22,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
 
         <div className={styles.bottom}>
           <Link href={href(lang, "/")} className={styles.brand} aria-label={t.homeLabel}>
-            <Logo art={horizontal} className={styles.logo} />
+            <BrandLogo className={styles.logo} />
           </Link>
 
           <ul role="list" className={styles.links}>

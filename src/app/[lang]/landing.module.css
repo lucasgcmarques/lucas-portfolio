@@ -15,31 +15,20 @@
   touch-action: none;
 }
 
-/* Rodapé fixo: crédito à esquerda, contato à direita. */
+/* Rodapé fixo: quem é e o contato, no canto direito. */
 .footer {
   position: fixed;
   inset: auto 0 0 0;
   z-index: 40;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-m);
   min-height: 4.5rem;
   padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
 }
 
-.credit {
-  --w: 900;
-  font-size: var(--step--1);
-  line-height: 1.2;
-}
-
-.by {
-  --w: 200;
-  color: var(--muted);
-}
-
-/* Direita: nome, função e cidade, discretos como o "Created by", e o botão. */
+/* Nome, função e cidade, pequenos e discretos, e o botão de contato. */
 .end {
   display: flex;
   align-items: center;
@@ -66,17 +55,11 @@
   font-size: var(--step--1);
 }
 
-/* Celular: "Created by" numa linha, o nome na outra. */
+/* Celular: o texto em cima do botão. */
 @media (max-width: 600px) {
   .end {
     flex-direction: column;
     align-items: flex-end;
     gap: 0.6rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .by {
-    display: block;
   }
 }

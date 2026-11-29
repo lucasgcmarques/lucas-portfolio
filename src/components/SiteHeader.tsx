@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { href, stripLocale, type Locale } from "@/lib/i18n";
+import { BrandLogo } from "./BrandLogo";
 import { Logo } from "./Logo";
-import { eye, horizontal } from "./logo-paths";
+import { eye } from "./logo-paths";
 import styles from "./SiteHeader.module.css";
 
 type Props = {
@@ -62,7 +63,7 @@ export function SiteHeader({ lang, labels, storeUrl, languages }: Props) {
     <header className={styles.header} data-open={open || undefined}>
       <div className={`container ${styles.inner}`}>
         <Link href={href(lang, "/")} className={styles.brand} aria-label={labels.home}>
-          <Logo art={horizontal} className={styles.logo} />
+          <BrandLogo className={styles.logo} />
           <Logo art={eye} className={styles.eye} />
         </Link>
         <button
