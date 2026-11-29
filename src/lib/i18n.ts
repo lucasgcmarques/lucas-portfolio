@@ -73,6 +73,16 @@ const pt = {
     next: "Próximo",
   },
 
+  typeface: {
+    download: "Baixar a fonte",
+    via: "Pagamento e download pelo Gumroad",
+    soon: "Em breve no Gumroad",
+    from: "a partir de",
+    newTab: "abre o Gumroad em outra aba",
+    year: "Ano",
+    license: "Licença para uso pessoal e comercial. Os detalhes de cada licença estão no Gumroad.",
+  },
+
   project: {
     notFound: "Projeto não encontrado",
     date: "Data",
@@ -183,6 +193,16 @@ const en: Dictionary = {
     next: "Next",
   },
 
+  typeface: {
+    download: "Download the font",
+    via: "Payment and download via Gumroad",
+    soon: "Coming soon on Gumroad",
+    from: "from",
+    newTab: "opens Gumroad in a new tab",
+    year: "Year",
+    license: "Licensed for personal and commercial use. Each licence is detailed on Gumroad.",
+  },
+
   project: {
     notFound: "Project not found",
     date: "Date",
@@ -289,6 +309,16 @@ const fr: Dictionary = {
     close: "Fermer",
     previous: "Précédent",
     next: "Suivant",
+  },
+
+  typeface: {
+    download: "Télécharger la fonte",
+    via: "Paiement et téléchargement via Gumroad",
+    soon: "Bientôt sur Gumroad",
+    from: "à partir de",
+    newTab: "ouvre Gumroad dans un nouvel onglet",
+    year: "Année",
+    license: "Licence pour usage personnel et commercial. Le détail de chaque licence est sur Gumroad.",
   },
 
   project: {

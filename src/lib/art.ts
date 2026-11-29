@@ -6,7 +6,7 @@
  * "small" (1×1, o padrão). Misturar tamanhos é o que dá o ritmo do mosaico.
  */
 
-export const artCategories = ["Projection Photography", "Video Art", "Digital Art", "Music"] as const;
+export const artCategories = ["Projection Photography", "Video Art", "Digital Art", "Fonts", "Music"] as const;
 export type ArtCategory = (typeof artCategories)[number];
 
 export type ArtWork = {
@@ -18,6 +18,8 @@ export type ArtWork = {
   size?: "small" | "wide" | "tall" | "large";
   /** Quadro do vídeo mostrado enquanto ele carrega. */
   poster?: string;
+  /** Com link, o bloco abre uma página (ex.: a de uma fonte) em vez do lightbox. */
+  href?: string;
 };
 
 export const artWorks: ArtWork[] = [

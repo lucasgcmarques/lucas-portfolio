@@ -1,0 +1,193 @@
+.page {
+  padding-bottom: var(--space-l);
+}
+
+.header {
+  padding-top: calc(var(--header-h) + var(--space-l));
+  padding-bottom: var(--space-l);
+}
+
+.back {
+  margin-bottom: var(--space-l);
+  color: var(--muted);
+}
+
+.back a::before {
+  content: "← ";
+}
+
+.back a:hover {
+  color: var(--fg);
+}
+
+/* Nome e frase à esquerda, botão de compra à direita, alinhados por baixo. */
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-l) var(--space-m);
+}
+
+.title {
+  font-size: var(--step-5);
+  line-height: 0.9;
+}
+
+.lead {
+  margin-top: var(--space-m);
+  max-width: 34ch;
+  font-size: var(--step-2);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.buyButton {
+  gap: 0.75rem;
+  font-size: var(--step-0);
+}
+
+.price {
+  padding-left: 0.75rem;
+  border-left: 1px solid currentColor;
+  font-variant-numeric: tabular-nums;
+}
+
+.soon {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.via {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.via:empty {
+  display: none;
+}
+
+/* Coluna do projeto: as pranchas de ponta a ponta (até 1600px), sem espaço
+   entre elas, como no Behance. */
+.column {
+  width: min(100%, 1600px);
+  margin-inline: auto;
+}
+
+.section {
+  display: contents;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  align-items: start;
+}
+
+.plate {
+  cursor: zoom-in;
+  background: var(--soft);
+}
+
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plate:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Texto entre as pranchas: na largura de leitura, com respiro. */
+.about,
+.note {
+  padding: var(--space-l) var(--gutter);
+}
+
+.intro {
+  max-width: 40ch;
+  font-size: var(--step-2);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--space-m) clamp(1rem, 3vw, 3rem);
+  margin-top: var(--space-l);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  --w: 600;
+  --d: var(--wdth-label);
+  --s: var(--slnt);
+  margin-bottom: 0.25rem;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, var(--measure));
+  gap: 0.5rem var(--space-l);
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.noteTitle {
+  --w: 700;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+/* Fim: o nome de novo e o botão, para quem rolou até aqui. */
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-m);
+  padding-top: var(--space-xl);
+}
+
+.endTitle {
+  font-size: var(--step-4);
+  line-height: 0.9;
+}
+
+.license {
+  max-width: 48ch;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* Celular: fileiras de 3 e 4 viram 2 (na de 3, a primeira ocupa a largura
+   toda); o texto vai para uma coluna só. */
+@media (max-width: 700px) {
+  .row[data-cols="3"],
+  .row[data-cols="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .row[data-cols="3"] > :first-child {
+    grid-column: span 2;
+  }
+
+  .note {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: clamp(2.6rem, 13vw, 4rem);
+  }
+}

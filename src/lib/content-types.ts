@@ -111,6 +111,9 @@ export type FontContent = {
   family: string;
 };
 
+/** Venda de uma fonte (Gumroad): link do produto e o preço mostrado no botão. */
+export type TypefaceShop = { url: string; price: string };
+
 export const defaultStore: StoreContent = { url: "https://youdraw.store/olhonegro", enabled: true };
 export const defaultFont: FontContent = { kitUrl: "", family: "acumin-variable" };
 
@@ -126,6 +129,8 @@ export type SiteContent = {
   /** Opcionais: conteúdos salvos antes de existirem usam os valores padrão. */
   store?: StoreContent;
   font?: FontContent;
+  /** Por slug da fonte (src/lib/typefaces.ts). */
+  typefaces?: Record<string, TypefaceShop>;
 };
 
 /** Aceita só links https (a loja muda de domínio, mas nunca para outro protocolo). */
