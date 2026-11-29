@@ -25,19 +25,22 @@ export function PortfolioGrid({ projects, lang, labels }: { projects: Project[];
   return (
     <>
       {categories.length > 1 ? (
-        <div className={styles.filters} role="group" aria-label={labels.filterLabel}>
-          {[[null, projects.length] as const, ...categories].map(([name, count]) => (
-            <button
-              key={name ?? "all"}
-              type="button"
-              className={`label ${styles.filter}`}
-              aria-pressed={active === name}
-              onClick={() => setActive(name)}
-            >
-              {name ?? labels.all}
-              <span className={styles.count}>{count}</span>
-            </button>
-          ))}
+        // Barra fina, presa embaixo do header enquanto a página rola.
+        <div className={styles.bar}>
+          <div className={styles.filters} role="group" aria-label={labels.filterLabel}>
+            {[[null, projects.length] as const, ...categories].map(([name, count]) => (
+              <button
+                key={name ?? "all"}
+                type="button"
+                className={`label ${styles.filter}`}
+                aria-pressed={active === name}
+                onClick={() => setActive(name)}
+              >
+                {name ?? labels.all}
+                <span className={styles.count}>{count}</span>
+              </button>
+            ))}
+          </div>
         </div>
       ) : null}
 
@@ -48,13 +51,18 @@ export function PortfolioGrid({ projects, lang, labels }: { projects: Project[];
       {visible.length > 0 ? (
         <div className={styles.grid}>
           {visible.map((project, index) => (
-            <ProjectCard key={project.id} project={project} lang={lang} priority={index < 3} headingLevel="h2" />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              lang={lang}
+              priority={index < 6}
+              headingLevel="h2"
+              variant="tile"
+            />
           ))}
         </div>
       ) : (
-        <p className={styles.empty}>
-          {labels.empty}
-        </p>
+        <p className={`container ${styles.empty}`}>{labels.empty}</p>
       )}
     </>
   );

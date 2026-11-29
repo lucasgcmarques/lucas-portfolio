@@ -121,7 +121,7 @@ const pt = {
   },
 
   footer: {
-    lead: "Tem um show, festival ou ativação vindo aí?",
+    lead: "Quer trabalhar junto? Vamos conversar.",
     allContacts: "Todos os contatos",
   },
 
@@ -230,7 +230,7 @@ const en: Dictionary = {
   },
 
   footer: {
-    lead: "Got a show, festival or activation coming up?",
+    lead: "Want to work together? Let’s talk.",
     allContacts: "All contacts",
   },
 
@@ -337,7 +337,7 @@ const fr: Dictionary = {
   },
 
   footer: {
-    lead: "Un concert, un festival ou une activation en vue ?",
+    lead: "Envie de travailler ensemble ? Parlons-en.",
     allContacts: "Tous les contacts",
   },
 

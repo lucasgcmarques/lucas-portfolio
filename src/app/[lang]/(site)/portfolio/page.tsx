@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { MixedTitle } from "@/components/MixedTitle";
 import { PortfolioGrid } from "@/components/PortfolioGrid";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { getProjects } from "@/lib/projects";
+import styles from "./portfolio.module.css";
 
 export const revalidate = 600;
 
@@ -21,8 +21,9 @@ export default async function PortfolioPage({ params }: PageProps<"/[lang]/portf
   const projects = await getProjects(lang);
 
   return (
-    <div className="container">
-      <MixedTitle as="h1" text={t.title} className="page-title" />
+    // Sem título visível: só a barra de categorias e o grid de ponta a ponta.
+    <div className={styles.page}>
+      <h1 className="visually-hidden">{t.title}</h1>
       <PortfolioGrid
         projects={projects}
         lang={lang}

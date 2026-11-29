@@ -1,0 +1,4 @@
+/* Sem título: a barra de categorias começa logo abaixo do header. */
+.page {
+  padding-top: var(--header-h);
+}

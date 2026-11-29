@@ -16,6 +16,23 @@ main:has(> :last-child[aria-labelledby="loja"]) + .footer {
   padding-block: var(--space-xl) var(--space-l);
 }
 
+/* Na página de Contato o e-mail já está em destaque: o rodapé não repete. */
+.cta {
+  display: block;
+}
+
+main:has([data-page="contato"]) + .footer .cta {
+  display: none;
+}
+
+main:has([data-page="contato"]) + .footer .inner {
+  padding-top: 0;
+}
+
+main:has([data-page="contato"]) + .footer .bottom {
+  border-top: 0;
+}
+
 .lead {
   color: var(--muted);
   font-size: var(--step-1);
