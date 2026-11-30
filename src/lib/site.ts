@@ -17,6 +17,15 @@ export const site = {
     others: [] as { label: string; url: string }[],
   },
 
+  /**
+   * Botão "Olho Negro Playlist" da home: link de uma faixa ou playlist do
+   * SoundCloud. Vazio, o botão não aparece.
+   */
+  playlist: {
+    label: "Olho Negro Playlist",
+    url: "",
+  },
+
   /** Artistas, palcos e marcas que aparecem na Home e no Sobre. */
   credits: [
     "Rock in Rio",

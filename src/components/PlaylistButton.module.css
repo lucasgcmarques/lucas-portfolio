@@ -1,0 +1,118 @@
+/* Botão de texto, sem caixa: três barrinhas e o nome da playlist. */
+.button {
+  --w: 400;
+  --d: var(--wdth-label);
+  --s: var(--slnt);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--step--1);
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: --w 0.35s ease;
+}
+
+.button:hover,
+.button:focus-visible,
+.button[data-state="playing"] {
+  --w: 800;
+}
+
+/* Indicador de som: três barras finas. Paradas, respiram devagar; tocando,
+   sobem e descem como um equalizador. */
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 11px;
+  height: 0.85em;
+}
+
+.bars i {
+  flex: 1;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(0.3);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.bars i:nth-child(2) {
+  animation-delay: -0.8s;
+}
+
+.bars i:nth-child(3) {
+  animation-delay: -1.6s;
+}
+
+.button[data-state="playing"] .bars i {
+  animation: eq 0.9s ease-in-out infinite;
+}
+
+.button[data-state="playing"] .bars i:nth-child(2) {
+  animation-duration: 0.7s;
+  animation-delay: -0.3s;
+}
+
+.button[data-state="playing"] .bars i:nth-child(3) {
+  animation-duration: 1.1s;
+  animation-delay: -0.6s;
+}
+
+.button[data-state="loading"] .bars i {
+  animation-duration: 0.8s;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(0.55);
+  }
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars i,
+  .button[data-state="playing"] .bars i {
+    animation: none;
+  }
+
+  .button[data-state="playing"] .bars i:nth-child(2) {
+    transform: scaleY(0.8);
+  }
+}
+
+/* O player do SoundCloud fica fora da tela: só o som importa. */
+.player {
+  position: fixed;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.player iframe {
+  width: 300px;
+  height: 166px;
+  border: 0;
+}

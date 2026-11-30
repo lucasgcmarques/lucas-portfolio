@@ -128,6 +128,8 @@ const pt = {
 
   landing: {
     contact: "Fale comigo",
+    play: "Tocar",
+    pause: "Pausar",
   },
 
   footer: {
@@ -247,6 +249,8 @@ const en: Dictionary = {
 
   landing: {
     contact: "Contact me",
+    play: "Play",
+    pause: "Pause",
   },
 
   footer: {
@@ -364,6 +368,8 @@ const fr: Dictionary = {
 
   landing: {
     contact: "Me contacter",
+    play: "Lire",
+    pause: "Pause",
   },
 
   footer: {
