@@ -45,7 +45,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
             ))}
             {store ? (
               <li>
-                <a href={store.url} target="_blank" rel="noopener" className="weight-link">
+                <a href={store.link} target="_blank" rel="noopener" className="weight-link">
                   {t.nav.store} <span aria-hidden="true">↗</span>
                 </a>
               </li>

@@ -85,11 +85,15 @@ export async function getHeroVideo(): Promise<string | undefined> {
 }
 
 /** Loja: endereço atual (editável no CMS) ou null se estiver desligada. */
-export async function getStore(): Promise<{ url: string } | null> {
+/**
+ * Loja: `url` é o endereço no YouDraw; `link` é o que o site mostra e usa nos
+ * botões, olhonegro.com/store, que redireciona para lá.
+ */
+export async function getStore(): Promise<{ url: string; link: string } | null> {
   const content = await getContent();
   const store = content?.store ?? defaultStore;
   const url = safeHttpsUrl(store.url);
-  return store.enabled && url ? { url } : null;
+  return store.enabled && url ? { url, link: "/store" } : null;
 }
 
 /** Fonte da marca: link do Web Project do Adobe Fonts e o nome da família. */

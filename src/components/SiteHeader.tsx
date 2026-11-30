@@ -95,7 +95,7 @@ export function SiteHeader({ lang, labels, storeUrl, languages }: Props) {
             })}
             {storeUrl ? (
               <li>
-                <a href={storeUrl} className={`label ${styles.link} ${styles.store}`} target="_blank" rel="noopener">
+                <a href={storeUrl} className={`label ${styles.link}`} target="_blank" rel="noopener">
                   {labels.store}
                   <span aria-hidden="true"> ↗</span>
                   <span className="visually-hidden"> ({labels.newTab})</span>
