@@ -7,9 +7,9 @@ import styles from "./WordSequence.module.css";
 
 /**
  * O título da home troca de palavra com o tempo: VJ, CREATIVE CODING, VISUAL
- * ARTIST, ;-), OLHO NEGRO, ME, e volta ao começo. A troca é letra por letra,
- * da esquerda para a direita: cada letra fecha como uma aba e abre já como a
- * letra nova, balançando. Clicar na tela pula para a próxima palavra.
+ * ARTIST, ;-), OLHO NEGRO, LET’S WORK TOGETHER, ¯\_(ツ)_/¯, e volta ao começo. A troca é letra por letra,
+ * da esquerda para a direita: cada letra fecha devagar como uma aba, some, e
+ * abre já como a letra nova, com um balanço leve. Clicar na tela pula para a próxima palavra.
  *
  * Todas as letras continuam elásticas (o ponteiro puxa e estica). O OLHO NEGRO
  * usa os desenhos da logo; as outras palavras, a Roboto Flex numa instância
@@ -132,7 +132,8 @@ const PHRASES: Phrase[] = [
   { label: "Visual Artist", letters: textPhrase(["VISUAL", "ARTIST"]), hold: 2400 },
   { label: ";-)", letters: textPhrase([";-)"], 0.8), hold: 1600 },
   { label: "Olho Negro", letters: logoPhrase(), hold: 4200 },
-  { label: "Me", letters: textPhrase(["ME"], 0.85), hold: 2000 },
+  { label: "Let’s work together", letters: textPhrase(["LET’S WORK", "TOGETHER"]), hold: 2800 },
+  { label: "¯\\_(ツ)_/¯", letters: textPhrase(["¯\\_(ツ)_/¯"]), hold: 2600 },
 ];
 
 /** Casas de letra: tantas quanto a palavra mais longa. */
@@ -145,11 +146,13 @@ const STILL = PHRASES.findIndex((p) => p.label === "Olho Negro");
 /** Mola das letras (a mesma do elastic.ts): puxão, estica e balanço. */
 const STIFFNESS = 240;
 const DAMPING = 13;
-/** Aba fechando: rápida e sem balanço; abrindo: com balanço. */
-const CLOSE = { stiffness: 900, damping: 48 };
-const OPEN = { stiffness: 300, damping: 15 };
+/** Aba fechando: sem balanço; abrindo: com um balanço leve (~8%). */
+const CLOSE = { stiffness: 140, damping: 24 };
+const OPEN = { stiffness: 120, damping: 15 };
+/** Abaixo desta abertura a letra troca (já quase invisível). */
+const SWAP = 0.12;
 /** Atraso entre uma letra e a seguinte na troca (ms). */
-const STAGGER = 55;
+const STAGGER = 70;
 /** O ponteiro: alcance (para uma letra do tamanho das da logo), puxão etc. */
 const REACH = 42;
 const PULL: [number, number] = [0.2, 0.32];
@@ -177,7 +180,7 @@ const spring = (x: number): Spring => ({ x, v: 0 });
 function transform(l: Letter, tx = 0, ty = 0, sx = 1, sy = 1, open = 1) {
   const o = Math.max(open, 0);
   // A aba fecha na vertical e afina um pouco na horizontal.
-  const kx = l.k * sx * (0.55 + 0.45 * Math.min(o, 1.2));
+  const kx = l.k * sx * (0.7 + 0.3 * Math.min(o, 1.2));
   const ky = l.k * sy * o;
   return (
     `translate(${(l.cx + tx).toFixed(2)} ${(l.cy + ty).toFixed(2)}) ` +
@@ -221,6 +224,8 @@ export function WordSequence({ label }: { label: string }) {
         return;
       }
       g.removeAttribute("visibility");
+      // Some enquanto fecha e aparece enquanto abre: a troca fica macia.
+      g.setAttribute("opacity", Math.min(1, s.open.x * 1.6).toFixed(3));
       g.setAttribute("transform", transform(s.letter, s.tx.x, s.ty.x, s.sx.x, s.sy.x, s.open.x));
     };
 
@@ -253,16 +258,12 @@ export function WordSequence({ label }: { label: string }) {
       slots.forEach((s, i) => {
         // A troca: a aba fecha, a letra muda com ela fechada e a aba abre.
         if (s.next !== undefined && t >= s.at) {
-          if (!s.letter || s.open.x < 0.04) {
+          if (!s.letter || s.open.x < SWAP) {
             put(i, s.next);
             s.next = undefined;
-            s.open.x = Math.min(s.open.x, 0);
             s.open.v = 0;
-            // Entra com um peteleco, como a entrada das letras da logo.
-            if (s.letter) {
-              s.sy.v += 3;
-              s.ty.v -= 25 * (s.letter.size / LOGO_CAP);
-            }
+            // Entra subindo de leve.
+            if (s.letter) s.ty.v -= 6 * (s.letter.size / LOGO_CAP);
           } else {
             step(s.open, 0, dt, CLOSE.stiffness, CLOSE.damping);
           }
@@ -335,7 +336,7 @@ export function WordSequence({ label }: { label: string }) {
         s.at = now + n++ * STAGGER;
       });
       wake();
-      timer = window.setTimeout(advance, n * STAGGER + 350 + phrase.hold);
+      timer = window.setTimeout(advance, n * STAGGER + 900 + phrase.hold);
     };
 
     const toSvg = (clientX: number, clientY: number) => {
@@ -400,7 +401,7 @@ export function WordSequence({ label }: { label: string }) {
       // Entrada: as letras do VJ viram, uma depois da outra.
       slots.forEach((s, i) => {
         if (!s.letter) return;
-        s.at = performance.now() + 250 + i * 60;
+        s.at = performance.now() + 250 + i * STAGGER;
         s.next = s.letter;
       });
       wake();
