@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { artCategories, type ArtCategory, type ArtWork } from "@/lib/art";
 import { Lightbox } from "./Lightbox";
@@ -87,21 +88,21 @@ export function ArtMosaic({ works, labels }: { works: ArtWork[]; labels: Labels 
               // Cada lote surge bloco a bloco, saindo de um desfoque.
               style={{ "--i": index % BATCH } as React.CSSProperties}
             >
-              <button
-                type="button"
-                className={styles.open}
-                aria-label={`${labels.expand}: ${work.title || work.alt}`}
-                onClick={() => setOpen(index)}
-              >
-                <PixelLens className={styles.frame} radius={180} pixel={12}>
-                  {work.kind === "video" ? (
-                    <ArtVideo src={work.src} poster={work.poster} label={work.alt} />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element -- arquivos estáticos do próprio site
-                    <img className={styles.media} src={work.src} alt={work.alt} loading="lazy" decoding="async" />
-                  )}
-                </PixelLens>
-              </button>
+              {work.href ? (
+                // Fonte: o bloco abre a página dela, não o lightbox.
+                <Link href={work.href} className={`${styles.open} ${styles.link}`} aria-label={work.title || work.alt}>
+                  <ArtFrame work={work} />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.open}
+                  aria-label={`${labels.expand}: ${work.title || work.alt}`}
+                  onClick={() => setOpen(index)}
+                >
+                  <ArtFrame work={work} />
+                </button>
+              )}
               <p className={styles.caption}>
                 {work.title ? <span>{work.title}</span> : null}
                 <span className={styles.category}>{work.category}</span>
@@ -131,6 +132,19 @@ export function ArtMosaic({ works, labels }: { works: ArtWork[]; labels: Labels 
         />
       ) : null}
     </>
+  );
+}
+
+function ArtFrame({ work }: { work: ArtWork }) {
+  return (
+    <PixelLens className={styles.frame} radius={180} pixel={12}>
+      {work.kind === "video" ? (
+        <ArtVideo src={work.src} poster={work.poster} label={work.alt} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- arquivos estáticos do próprio site
+        <img className={styles.media} src={work.src} alt={work.alt} loading="lazy" decoding="async" />
+      )}
+    </PixelLens>
   );
 }
 

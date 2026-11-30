@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { artCategories } from "@/lib/art";
 import { uniqueSlugs } from "@/lib/slug";
+import { typefaces } from "@/lib/typefaces";
 import {
   defaultFont,
   defaultStore,
@@ -18,6 +19,7 @@ import {
   type ContactContent,
   type FontContent,
   type StoreContent,
+  type TypefaceShop,
   type Photo,
   type ProjectEntry,
   type SiteContent,
@@ -243,6 +245,8 @@ export function AdminEditor({
           <StoreEditor
             store={content.store ?? defaultStore}
             onChange={(store) => setContent((c) => ({ ...c, store }))}
+            shops={content.typefaces ?? {}}
+            onShops={(shops) => setContent((c) => ({ ...c, typefaces: shops }))}
           />
         ) : null}
         {tab === "font" ? (
@@ -819,7 +823,17 @@ function ArtEditor({
 
 /* ---------- Loja ---------- */
 
-function StoreEditor({ store, onChange }: { store: StoreContent; onChange: (s: StoreContent) => void }) {
+function StoreEditor({
+  store,
+  onChange,
+  shops,
+  onShops,
+}: {
+  store: StoreContent;
+  onChange: (s: StoreContent) => void;
+  shops: Record<string, TypefaceShop>;
+  onShops: (shops: Record<string, TypefaceShop>) => void;
+}) {
   const valid = safeHttpsUrl(store.url);
   return (
     <section className={styles.form}>
@@ -841,6 +855,33 @@ function StoreEditor({ store, onChange }: { store: StoreContent; onChange: (s: S
         <input type="checkbox" checked={store.enabled} onChange={(e) => onChange({ ...store, enabled: e.target.checked })} />
         <span>Mostrar a loja no site</span>
       </label>
+
+      <h2 className={styles.sectionTitle}>Fontes (Gumroad)</h2>
+      <p className={styles.muted}>
+        O botão “Baixar a fonte” da página de cada fonte leva para o produto no Gumroad. Sem link, o botão mostra “Em
+        breve no Gumroad”.
+      </p>
+      {typefaces.map((typeface) => {
+        const shop = shops[typeface.slug] ?? { url: typeface.buyUrl };
+        const set = (patch: Partial<TypefaceShop>) => onShops({ ...shops, [typeface.slug]: { ...shop, ...patch } });
+        const link = safeHttpsUrl(shop.url);
+        return (
+          <div key={typeface.slug} className={styles.form}>
+            <TextField
+              label={`${typeface.name}: link do produto no Gumroad (https://…)`}
+              type="url"
+              value={shop.url}
+              onChange={(url) => set({ url })}
+            />
+            {shop.url && !link ? <p className={styles.warn}>O endereço precisa começar com https://</p> : null}
+            <p className={styles.muted}>
+              <a href={`/art/fontes/${typeface.slug}`} target="_blank" rel="noopener noreferrer">
+                Ver a página da fonte ↗
+              </a>
+            </p>
+          </div>
+        );
+      })}
     </section>
   );
 }

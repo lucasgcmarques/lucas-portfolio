@@ -92,6 +92,11 @@
   cursor: zoom-in;
 }
 
+/* Bloco que leva a uma página (fonte): cursor de link, não de zoom. */
+.link {
+  cursor: pointer;
+}
+
 .open:focus-visible {
   outline-offset: 2px;
 }
