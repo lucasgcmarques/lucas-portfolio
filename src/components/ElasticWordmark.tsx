@@ -47,14 +47,17 @@ const STACKED: Layout = {
   ),
 };
 
-export function ElasticWordmark({ label }: { label: string }) {
+/** Proporção da versão em duas linhas (largura / altura). */
+export const STACKED_RATIO = stackW / (top.h + GAP + bottom.h);
+
+export function ElasticWordmark({ label, stacked: alwaysStacked = false }: { label: string; stacked?: boolean }) {
   const wideRef = useRef<SVGSVGElement>(null);
   const stackedRef = useRef<SVGSVGElement>(null);
 
   // A física anima a montagem visível: uma linha, ou duas no celular.
   useElastic(
     () => {
-      const stacked = window.matchMedia("(max-width: 600px)").matches;
+      const stacked = alwaysStacked || window.matchMedia("(max-width: 600px)").matches;
       const svg = stacked ? stackedRef.current : wideRef.current;
       if (!svg) return null;
       return {
@@ -67,18 +70,23 @@ export function ElasticWordmark({ label }: { label: string }) {
     { reach: 42, pull: [0.2, 0.32], stretch: 0.3, squeeze: 0.1, impulse: 0.04, scope: "window", intro: true },
   );
 
-  const draw = (layout: Layout) =>
+  // A versão em duas linhas ganha ids: as formas da home usam as letras
+  // (com a deformação ao vivo) para passar por trás de algumas delas.
+  const draw = (layout: Layout, ids = false) =>
     LETTERS.map((l, i) => {
       const { ox, oy } = layout.offsets[i];
       return (
-        <g key={i} data-i={i} transform={ox || oy ? `translate(${ox} ${oy})` : undefined}>
+        <g key={i} id={ids ? `wm-letter-${i}` : undefined} data-i={i} transform={ox || oy ? `translate(${ox} ${oy})` : undefined}>
           <path d={l.d} />
         </g>
       );
     });
 
   return (
-    <h1 className={styles.title}>
+    <h1
+      className={`${styles.title} ${alwaysStacked ? styles.alwaysStacked : ""}`}
+      style={alwaysStacked ? ({ "--ratio": STACKED_RATIO } as React.CSSProperties) : undefined}
+    >
       <span className="visually-hidden">{label}</span>
       <svg
         ref={wideRef}
@@ -93,12 +101,13 @@ export function ElasticWordmark({ label }: { label: string }) {
       <svg
         ref={stackedRef}
         className={styles.stacked}
+        data-wordmark="stacked"
         viewBox={STACKED.viewBox}
         fill="currentColor"
         aria-hidden="true"
         focusable="false"
       >
-        {draw(STACKED)}
+        {draw(STACKED, true)}
       </svg>
     </h1>
   );

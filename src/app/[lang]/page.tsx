@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArtShapes } from "@/components/ArtShapes";
 import { ElasticWordmark } from "@/components/ElasticWordmark";
 import { getDictionary, hasLocale, href } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -19,7 +20,9 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
   return (
     <>
       <main id="conteudo" className={styles.screen}>
-        <ElasticWordmark label={`${site.name} · ${site.person}`} />
+        {/* A arte OLHO NEGRO: as formas soltas em volta das letras elásticas. */}
+        <ArtShapes anchor='[data-wordmark="stacked"]' />
+        <ElasticWordmark label={`${site.name} · ${site.person}`} stacked />
       </main>
 
       <footer className={styles.footer}>

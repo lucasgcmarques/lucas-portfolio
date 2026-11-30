@@ -1,0 +1,23 @@
+/* Caixa das formas: toda a tela abaixo do menu. As formas nunca saem dela. */
+.box {
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Estrela grande e círculos atrás das letras; fita, faísca e ponto na frente. */
+.back {
+  z-index: 0;
+}
+
+.front {
+  z-index: 2;
+}

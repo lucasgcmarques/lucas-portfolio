@@ -52,6 +52,9 @@
   position: relative;
   text-decoration: none;
   padding-block: 0.35rem;
+  /* Menu em caixa alta, com um respiro leve entre as letras. */
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   transition: --w 0.35s ease;
 }
 
