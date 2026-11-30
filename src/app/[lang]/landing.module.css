@@ -53,7 +53,7 @@
 
 /* "Fale comigo": o recorte vermelho com os lados tortos da home antiga, no
    tamanho de um botão. Mexe em stop motion, 6 quadros por segundo: parado ele
-   "ferve" de leve; no hover pula mais. Vermelho das estrelas da arte. */
+   "ferve" de leve; no hover pula mais. Cor: #5d34ff (roxo azulado). */
 .contact {
   --w: 700;
   --d: var(--wdth-label);
@@ -63,7 +63,7 @@
   align-items: center;
   gap: 0.6em;
   padding: 0.85em 1.5em 0.9em 1.35em;
-  background: #c1272d;
+  background: #5d34ff;
   color: var(--fg);
   font-size: var(--step--1);
   line-height: 1;
