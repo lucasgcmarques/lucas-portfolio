@@ -47,14 +47,17 @@ const STACKED: Layout = {
   ),
 };
 
-export function ElasticWordmark({ label }: { label: string }) {
+/** Proporção da versão em duas linhas (largura / altura). */
+export const STACKED_RATIO = stackW / (top.h + GAP + bottom.h);
+
+export function ElasticWordmark({ label, stacked: alwaysStacked = false }: { label: string; stacked?: boolean }) {
   const wideRef = useRef<SVGSVGElement>(null);
   const stackedRef = useRef<SVGSVGElement>(null);
 
   // A física anima a montagem visível: uma linha, ou duas no celular.
   useElastic(
     () => {
-      const stacked = window.matchMedia("(max-width: 600px)").matches;
+      const stacked = alwaysStacked || window.matchMedia("(max-width: 600px)").matches;
       const svg = stacked ? stackedRef.current : wideRef.current;
       if (!svg) return null;
       return {
@@ -78,7 +81,10 @@ export function ElasticWordmark({ label }: { label: string }) {
     });
 
   return (
-    <h1 className={styles.title}>
+    <h1
+      className={`${styles.title} ${alwaysStacked ? styles.alwaysStacked : ""}`}
+      style={alwaysStacked ? ({ "--ratio": STACKED_RATIO } as React.CSSProperties) : undefined}
+    >
       <span className="visually-hidden">{label}</span>
       <svg
         ref={wideRef}
@@ -93,6 +99,7 @@ export function ElasticWordmark({ label }: { label: string }) {
       <svg
         ref={stackedRef}
         className={styles.stacked}
+        data-wordmark="stacked"
         viewBox={STACKED.viewBox}
         fill="currentColor"
         aria-hidden="true"
