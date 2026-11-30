@@ -896,7 +896,7 @@ function FontEditor({ font, onChange }: { font: FontContent; onChange: (f: FontC
       <p className={styles.muted}>
         A Acumin Variable vem de um Web Project do Adobe Fonts. Em fonts.adobe.com, abra o projeto, copie o link de
         incorporação (<code>https://use.typekit.net/xxxxxxx.css</code>) e o nome do <code>font-family</code>. No projeto,
-        libere os domínios do site (olhonegro.vercel.app e o domínio próprio, se houver). Sem link, o site usa uma
+        libere os domínios do site (olhonegro.com, www.olhonegro.com e olhonegro.vercel.app). Sem link, o site usa uma
         fonte provisória parecida.
       </p>
       <TextField label="Link do Web Project" type="url" value={font.kitUrl} onChange={(kitUrl) => onChange({ ...font, kitUrl })} />

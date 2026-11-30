@@ -7,6 +7,8 @@ export const site = {
   name: "VJ Olho Negro",
   wordmark: ["OLHO", "NEGRO"],
   person: "Lucas Guimarães",
+  /** Endereço oficial do site. */
+  domain: "https://www.olhonegro.com",
 
   contact: {
     email: "olhonegrostore@gmail.com",
@@ -49,9 +51,11 @@ export const site = {
 } as const;
 
 export function siteUrl(): string {
+  // No ar, sempre o domínio da marca (olhonegro.com leva para o www).
+  if (process.env.VERCEL_ENV === "production") return site.domain;
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/$/, "");
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+  const vercel = process.env.VERCEL_URL;
   if (vercel) return `https://${vercel}`;
   return "http://localhost:3000";
 }
