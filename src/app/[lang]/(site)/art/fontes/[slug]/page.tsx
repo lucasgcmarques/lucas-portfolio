@@ -156,7 +156,7 @@ function Plate({
 }
 
 /** Botão de compra: leva ao Gumroad. Sem link no CMS, avisa que vem em breve. */
-function Buy({ typeface, shop, lang }: { typeface: Typeface; shop: { url: string | null; price: string }; lang: Locale }) {
+function Buy({ typeface, shop, lang }: { typeface: Typeface; shop: { url: string | null }; lang: Locale }) {
   const t = getDictionary(lang).typeface;
   return (
     <div className={styles.buy}>
@@ -166,10 +166,9 @@ function Buy({ typeface, shop, lang }: { typeface: Typeface; shop: { url: string
           className={`button ${styles.buyButton}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${t.download}: ${typeface.name}${shop.price ? `, ${shop.price}` : ""} (${t.newTab})`}
+          aria-label={`${t.download}: ${typeface.name} (${t.newTab})`}
         >
           <span>{t.download}</span>
-          {shop.price ? <span className={styles.price}>{shop.price}</span> : null}
           <span aria-hidden="true">↗</span>
         </a>
       ) : (

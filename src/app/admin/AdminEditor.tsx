@@ -859,10 +859,10 @@ function StoreEditor({
       <h2 className={styles.sectionTitle}>Fontes (Gumroad)</h2>
       <p className={styles.muted}>
         O botão “Baixar a fonte” da página de cada fonte leva para o produto no Gumroad. Sem link, o botão mostra “Em
-        breve no Gumroad”. O preço aparece ao lado do botão (ex.: US$ 19).
+        breve no Gumroad”.
       </p>
       {typefaces.map((typeface) => {
-        const shop = shops[typeface.slug] ?? { url: typeface.buyUrl, price: typeface.price };
+        const shop = shops[typeface.slug] ?? { url: typeface.buyUrl };
         const set = (patch: Partial<TypefaceShop>) => onShops({ ...shops, [typeface.slug]: { ...shop, ...patch } });
         const link = safeHttpsUrl(shop.url);
         return (
@@ -874,7 +874,6 @@ function StoreEditor({
               onChange={(url) => set({ url })}
             />
             {shop.url && !link ? <p className={styles.warn}>O endereço precisa começar com https://</p> : null}
-            <TextField label={`${typeface.name}: preço mostrado no botão`} value={shop.price} onChange={(price) => set({ price })} />
             <p className={styles.muted}>
               <a href={`/art/fontes/${typeface.slug}`} target="_blank" rel="noopener noreferrer">
                 Ver a página da fonte ↗

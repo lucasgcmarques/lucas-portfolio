@@ -5,8 +5,8 @@ import type { Localized } from "./content-types";
  * uma página própria em /art/fontes/<slug>, montada como um projeto do
  * Behance: capa, texto curto e as pranchas em sequência, sem espaço entre elas.
  *
- * O link de compra (Gumroad) e o preço ficam no CMS, aba Loja: trocam sem
- * precisar de um novo deploy. Os valores daqui são o ponto de partida.
+ * O link de compra (Gumroad) fica no CMS, aba Loja: troca sem precisar de
+ * um novo deploy. O valor daqui é o ponto de partida.
  */
 
 export type TypefaceImage = {
@@ -34,7 +34,6 @@ export type Typeface = {
   rows: TypefaceRow[];
   /** Ponto de partida do CMS. Vazio = botão "em breve". */
   buyUrl: string;
-  price: string;
 };
 
 const dir = "/fontes/bad-type";
@@ -341,7 +340,6 @@ export const typefaces: Typeface[] = [
       },
     ],
     buyUrl: "https://olhonegro.gumroad.com/l/badtype",
-    price: "US$ 25",
   },
 ];
 

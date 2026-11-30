@@ -111,8 +111,8 @@ export type FontContent = {
   family: string;
 };
 
-/** Venda de uma fonte (Gumroad): link do produto e o preço mostrado no botão. */
-export type TypefaceShop = { url: string; price: string };
+/** Venda de uma fonte (Gumroad): link do produto. */
+export type TypefaceShop = { url: string };
 
 export const defaultStore: StoreContent = { url: "https://youdraw.store/olhonegro", enabled: true };
 export const defaultFont: FontContent = { kitUrl: "", family: "acumin-variable" };

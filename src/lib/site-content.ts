@@ -99,12 +99,9 @@ export async function getBrandFont(): Promise<{ kitUrl: string | null; family: s
   return { kitUrl: safeKitUrl(font.kitUrl), family: safeFamily(font.family) };
 }
 
-/** Compra de uma fonte: link do Gumroad (CMS, aba Loja) e o preço do botão. */
-export async function getTypefaceShop(typeface: Typeface): Promise<{ url: string | null; price: string }> {
+/** Compra de uma fonte: link do Gumroad (CMS, aba Loja). */
+export async function getTypefaceShop(typeface: Typeface): Promise<{ url: string | null }> {
   const content = await getContent();
   const shop = content?.typefaces?.[typeface.slug];
-  return {
-    url: safeHttpsUrl(shop?.url ?? typeface.buyUrl),
-    price: (shop?.price ?? typeface.price).trim(),
-  };
+  return { url: safeHttpsUrl(shop?.url || typeface.buyUrl) };
 }
