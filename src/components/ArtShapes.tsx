@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ClothVideo } from "./cloth-video";
 import styles from "./ArtShapes.module.css";
 
 /**
@@ -11,6 +12,9 @@ import styles from "./ArtShapes.module.css";
  *
  * Física própria e pequena (sem biblioteca): só colisão com as quatro paredes,
  * as formas não colidem entre si (na arte elas se sobrepõem).
+ *
+ * Uma das formas é um quadrado de tecido com o vídeo da home antiga passando
+ * nele (cloth-video.ts, em WebGL): anda como as outras, e o pano ondula.
  */
 
 type Pt = [number, number];
@@ -25,7 +29,12 @@ type ShapeDef = {
   /** Posição na arte original (unidades do arquivo). */
   at: Pt;
   scale?: number;
-} & ({ kind: "poly"; points: Pt[]; color: string } | { kind: "circle"; r: number; color: string } | { kind: "ribbon"; length: number; amp: number; width: number; color: string });
+} & (
+  | { kind: "poly"; points: Pt[]; color: string }
+  | { kind: "circle"; r: number; color: string }
+  | { kind: "ribbon"; length: number; amp: number; width: number; color: string }
+  | { kind: "cloth"; size: number; src: string }
+);
 
 // Caixa do OLHO / NEGRO na arte: serve de régua para levar tudo à tela.
 const ART = { x: 2100, y: 100, w: 1620, h: 1360 };
@@ -36,6 +45,8 @@ const YELLOW = "#ffff00";
 const WHITE = "var(--fg)";
 
 const SHAPES: ShapeDef[] = [
+  // O tecido com o vídeo, atrás das letras, à esquerda do OLHO.
+  { id: "cloth", layer: "back", kind: "cloth", at: [1650, 650], size: 720, src: "/videos/hero-sesc-quadrado.mp4" },
   {
     id: "star",
     layer: "back",
@@ -176,6 +187,7 @@ export function ArtShapes({ anchor }: { anchor: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<SVGSVGElement>(null);
   const frontRef = useRef<SVGSVGElement>(null);
+  const clothRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -183,6 +195,9 @@ export function ArtShapes({ anchor }: { anchor: string }) {
     const front = frontRef.current;
     if (!box || !back || !front) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clothDef = SHAPES.find((d) => d.kind === "cloth");
+    const cloth =
+      clothRef.current && clothDef?.kind === "cloth" ? ClothVideo.create(clothRef.current, clothDef.src) : null;
 
     let W = 0;
     let H = 0;
@@ -198,6 +213,7 @@ export function ArtShapes({ anchor }: { anchor: string }) {
       H = rect.height;
       back.setAttribute("viewBox", `0 0 ${W} ${H}`);
       front.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      cloth?.resize(W, H);
       // Leva as letras (do SVG do OLHO / NEGRO) para as coordenadas da caixa,
       // para as máscaras de "passar por trás" baterem certinho com elas.
       const mark = document.querySelector<SVGSVGElement>(anchor);
@@ -233,6 +249,16 @@ export function ArtShapes({ anchor }: { anchor: string }) {
             "d",
             `M${local.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L")}Z`,
           );
+        } else if (def.kind === "cloth") {
+          // Colide pelos quatro cantos, como um quadrado rígido.
+          center = def.at;
+          const h = (def.size * k) / 2;
+          local = [
+            [-h, -h],
+            [h, -h],
+            [h, h],
+            [-h, h],
+          ];
         } else if (def.kind === "circle") {
           center = def.at;
           local = [];
@@ -281,6 +307,9 @@ export function ArtShapes({ anchor }: { anchor: string }) {
       bodies.forEach((b) => collide(b, true));
       bodies.forEach(render);
     };
+
+    // O tecido segue o corpo do quadrado.
+    const clothFrame = (b: Body) => ({ x: b.x, y: b.y, a: b.a, vx: b.vx, vy: b.vy, size: b.local[1][0] * 2 });
 
     // Pontos do contorno na tela (com o raio do traço/círculo como folga).
     const world = (b: Body): Pt[] => {
@@ -455,7 +484,9 @@ export function ArtShapes({ anchor }: { anchor: string }) {
         collide(b);
         flex(b, dt);
         render(b);
+        if (cloth && b.def.kind === "cloth") cloth.step(clothFrame(b), dt, time, pointer);
       }
+      cloth?.draw();
       if (pointer) {
         pointer.vx *= 0.5;
         pointer.vy *= 0.5;
@@ -491,7 +522,23 @@ export function ArtShapes({ anchor }: { anchor: string }) {
     for (const b of bodies) {
       if (b.def.kind === "ribbon" && b.path) b.path.setAttribute("d", smoothPath(b.local));
     }
-    if (reduced) return;
+    if (reduced) {
+      // Movimento reduzido: o tecido parado, no primeiro quadro do vídeo.
+      const still = bodies.find((b) => b.def.kind === "cloth");
+      let tries = 0;
+      const paint = () => {
+        if (!cloth || !still) return;
+        cloth.step(clothFrame(still), 1 / 60, 0, null);
+        cloth.draw();
+        if (tries++ < 240) frame = requestAnimationFrame(paint);
+      };
+      frame = requestAnimationFrame(paint);
+      return () => {
+        cancelAnimationFrame(frame);
+        cloth?.destroy();
+      };
+    }
+    cloth?.play();
 
     const onResize = () => {
       measure();
@@ -517,6 +564,7 @@ export function ArtShapes({ anchor }: { anchor: string }) {
       window.removeEventListener("blur", onLeave);
       document.removeEventListener("pointerout", onOut);
       window.removeEventListener("resize", onResize);
+      cloth?.destroy();
     };
   }, [anchor]);
 
@@ -526,7 +574,7 @@ export function ArtShapes({ anchor }: { anchor: string }) {
     SHAPES.filter((s) => s.layer === layer).map((s) => (
       <g key={s.id} mask={s.under?.length ? `url(#under-${s.id})` : undefined}>
         <g data-shape={s.id}>
-          {s.kind === "circle" ? (
+          {s.kind === "cloth" ? null : s.kind === "circle" ? (
             <circle cx={0} cy={0} r={0} fill={s.color} />
           ) : s.kind === "ribbon" ? (
             <path fill="none" stroke={s.color} strokeLinecap="round" strokeLinejoin="round" />
@@ -557,6 +605,8 @@ export function ArtShapes({ anchor }: { anchor: string }) {
         <svg ref={backRef} className={styles.layer}>
           {draw("back")}
         </svg>
+        {/* O tecido com o vídeo, por cima das formas de trás. */}
+        <canvas ref={clothRef} className={styles.layer} />
       </div>
       <div className={`${styles.box} ${styles.front}`} aria-hidden="true">
         <svg ref={frontRef} className={styles.layer}>
