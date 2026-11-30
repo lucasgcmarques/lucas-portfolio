@@ -80,6 +80,8 @@ html:not([data-admin]) *,
 html:not([data-admin]) *::before,
 html:not([data-admin]) *::after {
   font-weight: var(--w);
+  /* Tamanho óptico só onde é pedido (o menu); o resto fica como sempre foi. */
+  font-optical-sizing: none;
   font-variation-settings:
     "wght" var(--w),
     "wdth" var(--d),
