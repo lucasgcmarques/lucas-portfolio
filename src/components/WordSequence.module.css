@@ -1,0 +1,18 @@
+/* O palco tem sempre o tamanho do OLHO / NEGRO em duas linhas: o maior que
+   cabe entre o menu e o rodapé. */
+.title {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 64rem, calc((100svh - var(--header-h) - 4.5rem - 3 * var(--space-m)) * var(--ratio)));
+  line-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* As letras podem esticar (e o VJ crescer) para fora da caixa sem cortes. */
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
