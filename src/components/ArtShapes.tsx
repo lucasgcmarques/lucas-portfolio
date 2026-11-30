@@ -20,6 +20,8 @@ type ShapeDef = {
   layer: "back" | "front";
   /** Na camada da frente: letras (0–8, O L H O N E G R O) que passam por cima. */
   under?: number[];
+  /** Pontas elásticas: dobram no choque e ficam para trás na aceleração. */
+  soft?: boolean;
   /** Posição na arte original (unidades do arquivo). */
   at: Pt;
   scale?: number;
@@ -37,6 +39,7 @@ const SHAPES: ShapeDef[] = [
   {
     id: "star",
     layer: "back",
+    soft: true,
     kind: "poly",
     color: RED,
     at: [0, 0],
@@ -71,6 +74,7 @@ const SHAPES: ShapeDef[] = [
   {
     id: "spark",
     layer: "front",
+    soft: true,
     // Como na arte: a faísca some atrás do H e brilha na frente do O.
     under: [2],
     kind: "poly",
@@ -111,6 +115,12 @@ const LINEAR_DAMPING = 0.35;
 const ANGULAR_DAMPING = 0.6;
 const DRIFT = 9; // px/s², a deriva lenta de cada forma
 const RIBBON_STEPS = 28;
+// Pontas elásticas (estrelas): mola de cada vértice, em relação ao desenho.
+const TIP_STIFFNESS = 200;
+const TIP_DAMPING = 9;
+const TIP_LAG = 2.5; // quanto a aceleração deixa as pontas para trás
+const TIP_KICK = 2.2; // quanto o choque na parede amassa as pontas
+const TIP_MAX = 0.38; // deslocamento máximo, em fração do tamanho da ponta
 
 type Body = {
   def: ShapeDef;
@@ -129,6 +139,8 @@ type Body = {
   inv: number;
   invI: number;
   seed: number;
+  /** Estrelas: deslocamento e velocidade de cada vértice (eixo da forma). */
+  tips?: { off: Pt[]; vel: Pt[]; w: number[]; pvx: number; pvy: number };
 };
 
 function centroid(points: Pt[]): Pt {
@@ -252,6 +264,18 @@ export function ArtShapes({ anchor }: { anchor: string }) {
           invI: 1 / (mass * radius * radius * 0.35),
           seed: i * 1.7 + 0.4,
         };
+        if (def.kind === "poly" && def.soft) {
+          // Peso de cada vértice: as pontas (longe do centro) mexem, o miolo quase não.
+          const far = Math.max(...local.map(([x, y]) => Math.hypot(x, y)));
+          body.path = el.querySelector("path")!;
+          body.tips = {
+            off: local.map(() => [0, 0]),
+            vel: local.map(() => [0, 0]),
+            w: local.map(([x, y]) => (Math.hypot(x, y) / far) ** 2),
+            pvx: 0,
+            pvy: 0,
+          };
+        }
         return body;
       });
       bodies.forEach((b) => collide(b, true));
@@ -313,12 +337,73 @@ export function ArtShapes({ anchor }: { anchor: string }) {
           b.vx += jt * tx * b.inv;
           b.vy += jt * ty * b.inv;
           b.va += rt * jt * b.invI;
+
+          // Pontas: as que estão perto do ponto de choque amassam contra a
+          // parede (empurradas para dentro) e depois voltam balançando.
+          if (b.tips) {
+            const c = Math.cos(b.a);
+            const sn = Math.sin(b.a);
+            const nlx = wall.n[0] * c + wall.n[1] * sn;
+            const nly = -wall.n[0] * sn + wall.n[1] * c;
+            const near = b.radius * 0.45;
+            pts.forEach((p, i) => {
+              const d2 = (p[0] - hit[0]) ** 2 + (p[1] - hit[1]) ** 2;
+              const f = Math.exp(-d2 / (near * near)) * b.tips!.w[i] * -vn * TIP_KICK;
+              b.tips!.vel[i][0] += nlx * f;
+              b.tips!.vel[i][1] += nly * f;
+            });
+          }
         }
       }
     };
 
     const render = (b: Body) => {
       b.el.setAttribute("transform", `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${((b.a * 180) / Math.PI).toFixed(2)})`);
+      if (!b.tips || !b.path) return;
+      // Desenha com as pontas deslocadas, sempre dentro da caixa: uma ponta
+      // que encosta na parede fica achatada nela, nunca passa.
+      const c = Math.cos(b.a);
+      const sn = Math.sin(b.a);
+      const pts = b.local.map(([x, y], i) => {
+        const lx = x + b.tips!.off[i][0];
+        const ly = y + b.tips!.off[i][1];
+        const wx = Math.min(W, Math.max(0, b.x + lx * c - ly * sn));
+        const wy = Math.min(H, Math.max(0, b.y + lx * sn + ly * c));
+        const dx = wx - b.x;
+        const dy = wy - b.y;
+        return `${(dx * c + dy * sn).toFixed(1)} ${(-dx * sn + dy * c).toFixed(1)}`;
+      });
+      b.path.setAttribute("d", `M${pts.join(" L")}Z`);
+    };
+
+    // Molas das pontas: a aceleração da forma as deixa para trás (inércia).
+    const flex = (b: Body, dt: number) => {
+      const tips = b.tips;
+      if (!tips || dt <= 0) return;
+      const clamp = (v: number) => Math.max(-6000, Math.min(6000, v));
+      const ax = clamp((b.vx - tips.pvx) / dt);
+      const ay = clamp((b.vy - tips.pvy) / dt);
+      tips.pvx = b.vx;
+      tips.pvy = b.vy;
+      const c = Math.cos(b.a);
+      const sn = Math.sin(b.a);
+      const alx = ax * c + ay * sn;
+      const aly = -ax * sn + ay * c;
+      b.local.forEach(([x, y], i) => {
+        const o = tips.off[i];
+        const v = tips.vel[i];
+        const w = tips.w[i];
+        v[0] += (-TIP_STIFFNESS * o[0] - TIP_DAMPING * v[0] - alx * TIP_LAG * w) * dt;
+        v[1] += (-TIP_STIFFNESS * o[1] - TIP_DAMPING * v[1] - aly * TIP_LAG * w) * dt;
+        o[0] += v[0] * dt;
+        o[1] += v[1] * dt;
+        const max = Math.hypot(x, y) * TIP_MAX;
+        const len = Math.hypot(o[0], o[1]);
+        if (len > max) {
+          o[0] *= max / len;
+          o[1] *= max / len;
+        }
+      });
     };
 
     const tick = (t: number) => {
@@ -368,6 +453,7 @@ export function ArtShapes({ anchor }: { anchor: string }) {
           b.path.setAttribute("d", smoothPath(b.local));
         }
         collide(b);
+        flex(b, dt);
         render(b);
       }
       if (pointer) {
