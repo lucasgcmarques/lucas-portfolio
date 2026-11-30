@@ -70,11 +70,13 @@ export function ElasticWordmark({ label, stacked: alwaysStacked = false }: { lab
     { reach: 42, pull: [0.2, 0.32], stretch: 0.3, squeeze: 0.1, impulse: 0.04, scope: "window", intro: true },
   );
 
-  const draw = (layout: Layout) =>
+  // A versão em duas linhas ganha ids: as formas da home usam as letras
+  // (com a deformação ao vivo) para passar por trás de algumas delas.
+  const draw = (layout: Layout, ids = false) =>
     LETTERS.map((l, i) => {
       const { ox, oy } = layout.offsets[i];
       return (
-        <g key={i} data-i={i} transform={ox || oy ? `translate(${ox} ${oy})` : undefined}>
+        <g key={i} id={ids ? `wm-letter-${i}` : undefined} data-i={i} transform={ox || oy ? `translate(${ox} ${oy})` : undefined}>
           <path d={l.d} />
         </g>
       );
@@ -105,7 +107,7 @@ export function ElasticWordmark({ label, stacked: alwaysStacked = false }: { lab
         aria-hidden="true"
         focusable="false"
       >
-        {draw(STACKED)}
+        {draw(STACKED, true)}
       </svg>
     </h1>
   );

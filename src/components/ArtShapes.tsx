@@ -18,6 +18,8 @@ type Pt = [number, number];
 type ShapeDef = {
   id: string;
   layer: "back" | "front";
+  /** Na camada da frente: letras (0–8, O L H O N E G R O) que passam por cima. */
+  under?: number[];
   /** Posição na arte original (unidades do arquivo). */
   at: Pt;
   scale?: number;
@@ -51,11 +53,14 @@ const SHAPES: ShapeDef[] = [
       [2825, 1975],
     ],
   },
-  { id: "sun", layer: "back", kind: "circle", color: YELLOW, at: [3625, 1712.5], r: 162.5 },
+  // O sol passa na frente do NEGRO, mas some atrás do último O.
+  { id: "sun", layer: "front", under: [8], kind: "circle", color: YELLOW, at: [3625, 1712.5], r: 162.5 },
   { id: "moon", layer: "back", kind: "circle", color: YELLOW, at: [3960, 575], r: 100 },
   {
     id: "ribbon",
     layer: "front",
+    // A fita se entrelaça: por trás de uma letra, pela frente da seguinte.
+    under: [0, 2, 4, 6, 8],
     kind: "ribbon",
     color: CYAN,
     at: [2700, 640],
@@ -66,6 +71,8 @@ const SHAPES: ShapeDef[] = [
   {
     id: "spark",
     layer: "front",
+    // Como na arte: a faísca some atrás do H e brilha na frente do O.
+    under: [2],
     kind: "poly",
     color: RED,
     at: [0, 0],
@@ -179,6 +186,16 @@ export function ArtShapes({ anchor }: { anchor: string }) {
       H = rect.height;
       back.setAttribute("viewBox", `0 0 ${W} ${H}`);
       front.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      // Leva as letras (do SVG do OLHO / NEGRO) para as coordenadas da caixa,
+      // para as máscaras de "passar por trás" baterem certinho com elas.
+      const mark = document.querySelector<SVGSVGElement>(anchor);
+      if (mark) {
+        const m = mark.getBoundingClientRect();
+        const vb = mark.viewBox.baseVal;
+        const k = vb.width ? m.width / vb.width : 1;
+        const map = `translate(${(m.left - rect.left - vb.x * k).toFixed(2)} ${(m.top - rect.top - vb.y * k).toFixed(2)}) scale(${k.toFixed(5)})`;
+        front.querySelectorAll("[data-letters]").forEach((g) => g.setAttribute("transform", map));
+      }
       return rect;
     };
 
@@ -417,18 +434,35 @@ export function ArtShapes({ anchor }: { anchor: string }) {
     };
   }, [anchor]);
 
+  // Cada forma: um grupo parado (que leva a máscara, nas coordenadas da
+  // caixa) com o grupo que se move dentro.
   const draw = (layer: "back" | "front") =>
     SHAPES.filter((s) => s.layer === layer).map((s) => (
-      <g key={s.id} data-shape={s.id}>
-        {s.kind === "circle" ? (
-          <circle cx={0} cy={0} r={0} fill={s.color} />
-        ) : s.kind === "ribbon" ? (
-          <path fill="none" stroke={s.color} strokeLinecap="round" strokeLinejoin="round" />
-        ) : (
-          <path fill={s.color} />
-        )}
+      <g key={s.id} mask={s.under?.length ? `url(#under-${s.id})` : undefined}>
+        <g data-shape={s.id}>
+          {s.kind === "circle" ? (
+            <circle cx={0} cy={0} r={0} fill={s.color} />
+          ) : s.kind === "ribbon" ? (
+            <path fill="none" stroke={s.color} strokeLinecap="round" strokeLinejoin="round" />
+          ) : (
+            <path fill={s.color} />
+          )}
+        </g>
       </g>
     ));
+
+  // Máscara: tudo visível, menos onde estão as letras que ficam por cima.
+  // <use> copia cada letra ao vivo, já com a deformação elástica.
+  const masks = SHAPES.filter((s) => s.layer === "front" && s.under?.length).map((s) => (
+    <mask key={s.id} id={`under-${s.id}`} maskUnits="userSpaceOnUse" x={-1e4} y={-1e4} width={3e4} height={3e4}>
+      <rect x={-1e4} y={-1e4} width={3e4} height={3e4} fill="#fff" />
+      <g data-letters fill="#000">
+        {s.under!.map((i) => (
+          <use key={i} href={`#wm-letter-${i}`} />
+        ))}
+      </g>
+    </mask>
+  ));
 
   // Duas caixas iguais, uma atrás e outra na frente das letras.
   return (
@@ -440,6 +474,7 @@ export function ArtShapes({ anchor }: { anchor: string }) {
       </div>
       <div className={`${styles.box} ${styles.front}`} aria-hidden="true">
         <svg ref={frontRef} className={styles.layer}>
+          <defs>{masks}</defs>
           {draw("front")}
         </svg>
       </div>
