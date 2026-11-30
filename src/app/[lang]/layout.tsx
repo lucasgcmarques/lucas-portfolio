@@ -81,7 +81,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <SiteHeader
           lang={lang}
           labels={{ ...t.nav, home: t.homeLabel }}
-          storeUrl={store?.url ?? null}
+          storeUrl={store?.link ?? null}
           languages={locales.map((l) => ({ code: l, name: getDictionary(l).languageName }))}
         />
         {/* Cada grupo de páginas põe o próprio <main id="conteudo">. */}

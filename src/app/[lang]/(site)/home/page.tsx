@@ -81,7 +81,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]/home">) {
             <MixedTitle id="loja" text={t.home.store.title} className={styles.storeTitle} />
             <p className={styles.storeText}>{t.home.store.text}</p>
             <p>
-              <a href={store.url} className="button" target="_blank" rel="noopener">
+              <a href={store.link} className="button" target="_blank" rel="noopener">
                 {t.home.store.cta} <span aria-hidden="true">↗</span>
                 <span className="visually-hidden"> ({t.nav.newTab})</span>
               </a>

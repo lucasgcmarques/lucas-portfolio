@@ -23,7 +23,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contato
     { label: "Instagram", value: contact.instagramHandle, url: contact.instagramUrl },
     { label: "WhatsApp", value: contact.phoneDisplay, url: contact.whatsapp },
     ...contact.others.map((channel) => ({ label: channel.label, value: channel.url.replace(/^https?:\/\/(www\.)?/, ""), url: channel.url })),
-    ...(store ? [{ label: dict.nav.store, value: store.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), url: store.url }] : []),
+    ...(store ? [{ label: dict.nav.store, value: "olhonegro.com/store", url: store.link }] : []),
   ];
 
   return (

@@ -32,6 +32,7 @@
 .end {
   display: flex;
   align-items: center;
+  margin-left: auto;
   gap: clamp(1rem, 2.5vw, 2rem);
 }
 
@@ -50,9 +51,65 @@
   --w: 500;
 }
 
+/* "Fale comigo": o recorte vermelho com os lados tortos da home antiga, no
+   tamanho de um botão. Mexe em stop motion, 6 quadros por segundo: parado ele
+   "ferve" de leve; no hover pula mais. Vermelho das estrelas da arte. */
 .contact {
+  --w: 700;
+  --d: var(--wdth-label);
+  --s: var(--slnt);
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.85em 1.5em 0.9em 1.35em;
+  background: #c1272d;
+  color: var(--fg);
   font-size: var(--step--1);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(3% 10%, 98% 0%, 100% 84%, 0% 100%);
+  transform: rotate(-4deg);
+  animation: boil 1s step-end infinite;
+  transition: --w 0.35s ease;
+}
+
+.contact:hover,
+.contact:focus-visible {
+  --w: 900;
+  animation-name: jump;
+}
+
+.contact:focus-visible {
+  outline: none;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+@keyframes boil {
+  0% { clip-path: polygon(3% 10%, 98% 0%, 100% 84%, 0% 100%); transform: rotate(-4deg); }
+  16.66% { clip-path: polygon(0% 6%, 100% 4%, 97% 90%, 2% 96%); transform: rotate(-3.5deg); }
+  33.33% { clip-path: polygon(2% 0%, 97% 8%, 100% 100%, 0% 88%); transform: rotate(-4.5deg); }
+  50% { clip-path: polygon(4% 12%, 100% 2%, 98% 94%, 1% 98%); transform: rotate(-4deg); }
+  66.66% { clip-path: polygon(0% 4%, 96% 0%, 100% 90%, 3% 100%); transform: rotate(-3.5deg); }
+  83.33% { clip-path: polygon(2% 8%, 100% 6%, 97% 100%, 0% 92%); transform: rotate(-4.5deg); }
+}
+
+@keyframes jump {
+  0% { clip-path: polygon(0% 0%, 100% 12%, 96% 100%, 4% 86%); transform: rotate(2deg) scale(1.06); }
+  16.66% { clip-path: polygon(5% 14%, 97% 0%, 100% 88%, 0% 100%); transform: rotate(-6deg) scale(1.03); }
+  33.33% { clip-path: polygon(0% 6%, 100% 0%, 95% 96%, 6% 100%); transform: rotate(1deg) scale(1.08); }
+  50% { clip-path: polygon(3% 0%, 100% 10%, 100% 92%, 0% 100%); transform: rotate(-3deg) scale(1.04); }
+  66.66% { clip-path: polygon(0% 10%, 94% 0%, 100% 100%, 5% 90%); transform: rotate(3deg) scale(1.07); }
+  83.33% { clip-path: polygon(6% 4%, 100% 8%, 96% 88%, 0% 100%); transform: rotate(-5deg) scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact,
+  .contact:hover {
+    animation: none;
+  }
 }
 
 /* Celular: o texto em cima do botão. */

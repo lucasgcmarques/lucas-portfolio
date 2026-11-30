@@ -7,6 +7,8 @@ export const site = {
   name: "VJ Olho Negro",
   wordmark: ["OLHO", "NEGRO"],
   person: "Lucas Guimarães",
+  /** Endereço oficial do site. */
+  domain: "https://www.olhonegro.com",
 
   contact: {
     email: "olhonegrostore@gmail.com",
@@ -15,6 +17,15 @@ export const site = {
     instagram: { handle: "@vjolhonegro", url: "https://instagram.com/vjolhonegro" },
     /** Outros canais (Vimeo, YouTube, LinkedIn…). Deixe vazio o que não usar. */
     others: [] as { label: string; url: string }[],
+  },
+
+  /**
+   * Botão "Olho Negro Playlist" da home: link de uma faixa ou playlist do
+   * SoundCloud. Vazio, o botão não aparece.
+   */
+  playlist: {
+    label: "Olho Negro Playlist",
+    url: "",
   },
 
   /** Artistas, palcos e marcas que aparecem na Home e no Sobre. */
@@ -40,9 +51,11 @@ export const site = {
 } as const;
 
 export function siteUrl(): string {
+  // No ar, sempre o domínio da marca (olhonegro.com leva para o www).
+  if (process.env.VERCEL_ENV === "production") return site.domain;
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/$/, "");
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+  const vercel = process.env.VERCEL_URL;
   if (vercel) return `https://${vercel}`;
   return "http://localhost:3000";
 }
