@@ -52,25 +52,25 @@
   position: relative;
   text-decoration: none;
   padding-block: 0.35rem;
-  /* Menu em caixa alta, com um respiro leve entre as letras. */
+  font-size: 1.05em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   transition: --w 0.35s ease;
 }
 
-/* Peso sobe no hover e na página atual, com um traço fino embaixo. */
-.link:hover,
-.link:focus-visible,
-.link[aria-current="page"] {
-  --w: 900;
+/* Menu condensado como a logo, porém fino (vence o .label do globals). O
+   tamanho óptico afina e estreita ainda mais as letras grandes do celular. */
+.nav .link {
+  --w: 250;
+  --d: 25;
+  font-optical-sizing: auto;
 }
 
-.link[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 1px;
-  background: currentColor;
+/* Peso sobe no hover e na página atual (sem sublinhado: só o peso). */
+.nav .link:hover,
+.nav .link:focus-visible,
+.nav .link[aria-current="page"] {
+  --w: 900;
 }
 
 .langs {
@@ -179,7 +179,7 @@
 
   .nav .link {
     --w: 200;
-    --d: var(--wdth-display);
+    --d: 25;
     text-transform: uppercase;
     padding-block: 0;
   }
@@ -190,9 +190,6 @@
     --w: 900;
   }
 
-  .link[aria-current="page"]::after {
-    display: none;
-  }
 
   .langs {
     gap: 0.75rem;

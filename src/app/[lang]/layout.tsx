@@ -13,7 +13,7 @@ import "../globals.css";
 // preload: false para não ser baixada quando a Acumin já estiver em uso.
 const interim = Roboto_Flex({
   subsets: ["latin"],
-  axes: ["wdth", "slnt"],
+  axes: ["wdth", "slnt", "opsz"],
   variable: "--font-interim",
   display: "swap",
   preload: false,
