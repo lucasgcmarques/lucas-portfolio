@@ -166,7 +166,7 @@ function Buy({ typeface, shop, lang }: { typeface: Typeface; shop: { url: string
           className={`button ${styles.buyButton}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${t.download}: ${typeface.name}${shop.price ? `, ${t.from} ${shop.price}` : ""} (${t.newTab})`}
+          aria-label={`${t.download}: ${typeface.name}${shop.price ? `, ${shop.price}` : ""} (${t.newTab})`}
         >
           <span>{t.download}</span>
           {shop.price ? <span className={styles.price}>{shop.price}</span> : null}

@@ -340,8 +340,8 @@ export const typefaces: Typeface[] = [
         ],
       },
     ],
-    buyUrl: "",
-    price: "US$ 19",
+    buyUrl: "https://olhonegro.gumroad.com/l/badtype",
+    price: "US$ 25",
   },
 ];
 
